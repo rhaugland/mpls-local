@@ -1,8 +1,8 @@
 import './globals.css'
 
 export const metadata = {
-  title: 'MPLS',
-  description: 'Minneapolis local events, happy hours, news & deals',
+  title: 'Downtown Minneapolis Directory — DRG',
+  description: 'Explore downtown Minneapolis restaurants, nightlife, coffee, shopping and more. Brought to you by Downtown Resource Group.',
 }
 
 export const viewport = {
