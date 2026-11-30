@@ -10,6 +10,8 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
   --green: #059669;
   --green-bg: #ECFDF5;
+  --amber: #D97706;
+  --amber-bg: #FFFBEB;
 }
 
 * {
@@ -256,7 +258,7 @@ button {
   margin-top: 5px;
 }
 
-/* ─── Horizontal Cards (HH + Deals) ────────────── */
+/* ─── Horizontal Cards (Deals) ────────────── */
 
 .h-card {
   display: flex;
@@ -323,25 +325,6 @@ button {
 
 .star {
   color: #F59E0B;
-}
-
-.open-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--green);
-  background: var(--green-bg);
-  padding: 2px 7px;
-  border-radius: 20px;
-}
-
-.open-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--green);
 }
 
 .price-tag {
@@ -426,6 +409,249 @@ button {
 .news-time {
   font-size: 11px;
   color: var(--text-muted);
+}
+
+/* ─── Happy Hour Cards (new) ─────────────────── */
+
+.hh-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  padding-left: 2px;
+}
+
+.hh-card-new {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.hh-card-new.hh-active {
+  border-color: var(--green);
+}
+
+.hh-card-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  gap: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hh-card-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.hh-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hh-card-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hh-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-bg);
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+.hh-live-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1.4s ease infinite;
+}
+
+.hh-today-time {
+  font-size: 11px;
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.hh-no-hh {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hh-neighborhood {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hh-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hh-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hh-rating {
+  font-size: 11px;
+  color: #F59E0B;
+  font-weight: 600;
+}
+
+.hh-price {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.hh-chevron {
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  line-height: 0;
+}
+
+.hh-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* ─── Happy Hour Dropdown ─────────────────────── */
+
+.hh-dropdown {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.hh-dropdown.open {
+  max-height: 600px;
+}
+
+.hh-dropdown-inner {
+  border-top: 1px solid var(--border);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hh-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.hh-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hh-schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.hh-sched-days {
+  color: var(--text-muted);
+  min-width: 68px;
+  font-size: 12px;
+}
+
+.hh-sched-time {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.hh-schedule-row.now .hh-sched-days,
+.hh-schedule-row.now .hh-sched-time {
+  color: var(--green);
+}
+
+.hh-now-pill {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: var(--green);
+  color: white;
+  padding: 1px 6px;
+  border-radius: 20px;
+}
+
+.hh-specials-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hh-specials-list li {
+  font-size: 13px;
+  color: var(--text);
+  padding-left: 14px;
+  position: relative;
+}
+
+.hh-specials-list li::before {
+  content: '·';
+  position: absolute;
+  left: 4px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hh-directions-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-light);
+  padding: 7px 12px;
+  border-radius: 8px;
+  align-self: flex-start;
+  transition: opacity 0.1s;
+}
+
+.hh-directions-btn:active {
+  opacity: 0.7;
 }
 
 /* ─── State Views ────────────────────────────── */
