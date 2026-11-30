@@ -1,44 +1,42 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { HAPPY_HOURS } from '@/data/happyhours'
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function getNow() {
   const now = new Date()
   return { day: now.getDay(), hour: now.getHours() + now.getMinutes() / 60 }
 }
 
-function getActiveSlot(schedule) {
-  const { day, hour } = getNow()
-  return schedule.find(s => s.days.includes(day) && hour >= s.start && hour < s.end) || null
-}
-
-function getTodaySlot(schedule) {
-  const { day } = getNow()
+function getSlotForDay(schedule, day) {
   return schedule.find(s => s.days.includes(day)) || null
 }
 
-function HappyHourCard({ bar }) {
+function isActiveNow(schedule) {
+  const { day, hour } = getNow()
+  const slot = getSlotForDay(schedule, day)
+  return slot ? hour >= slot.start && hour < slot.end : false
+}
+
+function HappyHourCard({ bar, selectedDay, isToday }) {
   const [open, setOpen] = useState(false)
-  const activeSlot = getActiveSlot(bar.schedule)
-  const todaySlot = getTodaySlot(bar.schedule)
-  const isActive = !!activeSlot
+  const slot = getSlotForDay(bar.schedule, selectedDay)
+  const active = isToday && isActiveNow(bar.schedule)
+
+  if (!slot) return null
 
   return (
-    <div className={`hh-card-new${isActive ? ' hh-active' : ''}`}>
-      {/* Header row — always visible, tap to expand */}
+    <div className={`hh-card-new${active ? ' hh-active' : ''}`}>
       <button className="hh-card-header" onClick={() => setOpen(o => !o)}>
         <div className="hh-card-left">
           <div className="hh-card-name">{bar.name}</div>
           <div className="hh-card-sub">
-            {isActive ? (
+            {active ? (
               <span className="hh-live-badge">Happy Hour Now</span>
-            ) : todaySlot ? (
-              <span className="hh-today-time">Today · {todaySlot.time}</span>
             ) : (
-              <span className="hh-no-hh">No happy hour today</span>
+              <span className="hh-today-time">{slot.time}</span>
             )}
             <span className="hh-neighborhood">{bar.neighborhood}</span>
           </div>
@@ -56,19 +54,17 @@ function HappyHourCard({ bar }) {
         </div>
       </button>
 
-      {/* Expandable menu */}
       <div className={`hh-dropdown${open ? ' open' : ''}`}>
         <div className="hh-dropdown-inner">
-
-          {/* Schedule */}
           <div className="hh-section">
-            <div className="hh-section-label">Schedule</div>
+            <div className="hh-section-label">Full Schedule</div>
             <div className="hh-schedule-list">
               {bar.schedule.map((s, i) => {
                 const { day, hour } = getNow()
-                const isNow = s.days.includes(day) && hour >= s.start && hour < s.end
+                const isNow = isToday && s.days.includes(day) && hour >= s.start && hour < s.end
+                const isSelected = s.days.includes(selectedDay)
                 return (
-                  <div key={i} className={`hh-schedule-row${isNow ? ' now' : ''}`}>
+                  <div key={i} className={`hh-schedule-row${isNow ? ' now' : isSelected ? ' selected-day' : ''}`}>
                     <span className="hh-sched-days">{s.label}</span>
                     <span className="hh-sched-time">{s.time}</span>
                     {isNow && <span className="hh-now-pill">now</span>}
@@ -78,7 +74,6 @@ function HappyHourCard({ bar }) {
             </div>
           </div>
 
-          {/* Drink specials */}
           {bar.drinks.length > 0 && (
             <div className="hh-section">
               <div className="hh-section-label">Drink Specials</div>
@@ -88,7 +83,6 @@ function HappyHourCard({ bar }) {
             </div>
           )}
 
-          {/* Food specials */}
           {bar.food.length > 0 && (
             <div className="hh-section">
               <div className="hh-section-label">Food Specials</div>
@@ -98,7 +92,6 @@ function HappyHourCard({ bar }) {
             </div>
           )}
 
-          {/* Directions */}
           <a
             href={bar.mapsUrl}
             target="_blank"
@@ -118,40 +111,72 @@ function HappyHourCard({ bar }) {
 }
 
 export default function HappyHourTab() {
-  const { day, hour } = getNow()
-  const activeNow = HAPPY_HOURS.filter(b => getActiveSlot(b.schedule))
-  const todayLater = HAPPY_HOURS.filter(b => !getActiveSlot(b.schedule) && getTodaySlot(b.schedule))
-  const noHHToday = HAPPY_HOURS.filter(b => !getTodaySlot(b.schedule))
+  const todayIndex = getNow().day
+  const [selectedDay, setSelectedDay] = useState(todayIndex)
+  const isToday = selectedDay === todayIndex
 
-  const todayName = DAY_NAMES[day]
-  const timeStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  const barsOnDay = HAPPY_HOURS.filter(b => getSlotForDay(b.schedule, selectedDay))
+
+  const activeNow = isToday ? barsOnDay.filter(b => isActiveNow(b.schedule)) : []
+  const rest = isToday
+    ? barsOnDay.filter(b => !isActiveNow(b.schedule))
+    : barsOnDay
+
+  // Sort rest by start time for the selected day
+  rest.sort((a, b) => {
+    const aSlot = getSlotForDay(a.schedule, selectedDay)
+    const bSlot = getSlotForDay(b.schedule, selectedDay)
+    return (aSlot?.start || 0) - (bSlot?.start || 0)
+  })
 
   return (
     <div className="tab-content">
       <div className="tab-header">
         <div className="tab-title">Happy Hour</div>
-        <div className="tab-subtitle">{todayName} · {timeStr} · {activeNow.length} active now</div>
+        <div className="tab-subtitle">
+          {barsOnDay.length} spot{barsOnDay.length !== 1 ? 's' : ''} on {DAYS[selectedDay]}
+          {isToday && activeNow.length > 0 ? ` · ${activeNow.length} active now` : ''}
+        </div>
+      </div>
+
+      {/* Day selector */}
+      <div className="day-selector">
+        {DAYS.map((label, i) => (
+          <button
+            key={i}
+            className={`day-btn${selectedDay === i ? ' active' : ''}${i === todayIndex ? ' today' : ''}`}
+            onClick={() => setSelectedDay(i)}
+          >
+            {label}
+            {i === todayIndex && <span className="today-dot" />}
+          </button>
+        ))}
       </div>
 
       <div className="card-list">
+        {barsOnDay.length === 0 && (
+          <div className="hh-empty-day">No happy hours on {DAYS[selectedDay]}</div>
+        )}
+
         {activeNow.length > 0 && (
           <>
             <div className="hh-group-label">Active Now</div>
-            {activeNow.map(bar => <HappyHourCard key={bar.id} bar={bar} />)}
+            {activeNow.map(bar => (
+              <HappyHourCard key={bar.id} bar={bar} selectedDay={selectedDay} isToday={isToday} />
+            ))}
           </>
         )}
 
-        {todayLater.length > 0 && (
+        {rest.length > 0 && (
           <>
-            <div className="hh-group-label" style={{ marginTop: activeNow.length ? 16 : 0 }}>Later Today</div>
-            {todayLater.map(bar => <HappyHourCard key={bar.id} bar={bar} />)}
-          </>
-        )}
-
-        {noHHToday.length > 0 && (
-          <>
-            <div className="hh-group-label" style={{ marginTop: 16 }}>Other Days</div>
-            {noHHToday.map(bar => <HappyHourCard key={bar.id} bar={bar} />)}
+            {activeNow.length > 0 && (
+              <div className="hh-group-label" style={{ marginTop: 10 }}>
+                {isToday ? 'Later Today' : DAYS[selectedDay]}
+              </div>
+            )}
+            {rest.map(bar => (
+              <HappyHourCard key={bar.id} bar={bar} selectedDay={selectedDay} isToday={isToday} />
+            ))}
           </>
         )}
       </div>

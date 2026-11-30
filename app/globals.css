@@ -411,7 +411,68 @@ button {
   color: var(--text-muted);
 }
 
-/* ─── Happy Hour Cards (new) ─────────────────── */
+/* ─── Day Selector ───────────────────────────── */
+
+.day-selector {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.day-selector::-webkit-scrollbar {
+  display: none;
+}
+
+.day-btn {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.day-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.today-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.day-btn.active .today-dot {
+  background: white;
+  opacity: 0.8;
+}
+
+.hh-empty-day {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 48px 24px;
+}
+
+/* ─── Happy Hour Cards ───────────────────────── */
 
 .hh-group-label {
   font-size: 11px;
@@ -583,7 +644,6 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
 }
 
 .hh-sched-days {
@@ -601,6 +661,11 @@ button {
 .hh-schedule-row.now .hh-sched-days,
 .hh-schedule-row.now .hh-sched-time {
   color: var(--green);
+}
+
+.hh-schedule-row.selected-day .hh-sched-days,
+.hh-schedule-row.selected-day .hh-sched-time {
+  color: var(--accent);
 }
 
 .hh-now-pill {
