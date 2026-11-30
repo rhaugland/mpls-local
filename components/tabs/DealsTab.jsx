@@ -36,7 +36,7 @@ export default function DealsTab({ location, locating }) {
   if (!deals.length) return (
     <EmptyState
       message="No deals found nearby."
-      tip="Add YELP_API_KEY to .env.local to load real results"
+      tip="Add GOOGLE_PLACES_API_KEY to .env.local"
     />
   )
 
@@ -65,7 +65,7 @@ export default function DealsTab({ location, locating }) {
                 <div className="h-category">{deal.categories}</div>
               </div>
               <div className="h-footer">
-                <Stars rating={deal.rating} />
+                {deal.rating > 0 && <Stars rating={deal.rating} />}
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   {deal.price && <span className="price-tag">{deal.price}</span>}
                   {deal.distance && <span className="distance-tag">{deal.distance}</span>}

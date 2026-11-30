@@ -36,7 +36,7 @@ export default function HappyHourTab({ location, locating }) {
   if (!places.length) return (
     <EmptyState
       message="No happy hours found nearby."
-      tip="Add YELP_API_KEY to .env.local to load real results"
+      tip="Add GOOGLE_PLACES_API_KEY to .env.local"
     />
   )
 
@@ -65,7 +65,7 @@ export default function HappyHourTab({ location, locating }) {
                 <div className="h-category">{place.categories}</div>
               </div>
               <div className="h-footer">
-                <Stars rating={place.rating} />
+                {place.rating > 0 && <Stars rating={place.rating} />}
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   {place.price && <span className="price-tag">{place.price}</span>}
                   {place.distance && <span className="distance-tag">{place.distance}</span>}
