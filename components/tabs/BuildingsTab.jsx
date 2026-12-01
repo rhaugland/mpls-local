@@ -131,6 +131,9 @@ function BuildingCard({ b }) {
                 <span className="building-meta-label">Price Range</span>
               </div>
             </div>
+            <div className="building-tags">
+              {b.tags.map(tag => <span key={tag} className="nbhd-tag">{tag}</span>)}
+            </div>
           </div>
         </div>
 
@@ -179,13 +182,19 @@ function BuildingCard({ b }) {
                     className="bldg-listing-card"
                     onClick={e => e.stopPropagation()}
                   >
-                    <div className="bldg-listing-top">
-                      <span className="bldg-listing-unit">{l.unit}</span>
-                      <span className="bldg-listing-price">{l.price}</span>
-                    </div>
-                    <div className="bldg-listing-bottom">
-                      <span className="bldg-listing-details">{l.beds} bd · {l.baths} ba · {l.sqft.toLocaleString()} sqft</span>
-                      <span className="bldg-listing-arrow">→</span>
+                    <div
+                      className="bldg-listing-img"
+                      style={l.image ? { backgroundImage: `url(${l.image})` } : {}}
+                    />
+                    <div className="bldg-listing-info">
+                      <div className="bldg-listing-top">
+                        <span className="bldg-listing-unit">{l.unit}</span>
+                        <span className="bldg-listing-price">{l.price}</span>
+                      </div>
+                      <div className="bldg-listing-bottom">
+                        <span className="bldg-listing-details">{l.beds} bd · {l.baths} ba · {l.sqft.toLocaleString()} sqft</span>
+                        <span className="bldg-listing-arrow">→</span>
+                      </div>
                     </div>
                   </a>
                 ))}

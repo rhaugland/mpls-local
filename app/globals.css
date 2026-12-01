@@ -1229,7 +1229,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .bldg-flip-card {
   perspective: 1200px;
-  height: 420px;
+  height: 410px;
 }
 
 .bldg-flip-inner {
@@ -1386,10 +1386,12 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 .bldg-listing-card {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   background: var(--beige);
   border-radius: 10px;
-  padding: 12px 14px;
+  overflow: hidden;
   border: 1.5px solid transparent;
   transition: border-color 0.15s;
   text-decoration: none;
@@ -1400,22 +1402,37 @@ button { font-family: inherit; cursor: pointer; }
   border-color: var(--orange);
 }
 
+.bldg-listing-img {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--border);
+}
+
+.bldg-listing-info {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 10px 10px 0;
+}
+
 .bldg-listing-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .bldg-listing-unit {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--navy);
   letter-spacing: -0.2px;
 }
 
 .bldg-listing-price {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--orange);
   letter-spacing: -0.3px;
@@ -1435,6 +1452,7 @@ button { font-family: inherit; cursor: pointer; }
 .bldg-listing-arrow {
   font-size: 12px;
   color: var(--text-muted);
+  margin-right: 4px;
 }
 
 .bldg-no-listings {
