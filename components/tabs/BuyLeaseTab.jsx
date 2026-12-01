@@ -148,12 +148,15 @@ function BuyCalc() {
         </div>
 
         <div className="calc-result-notes">
-          <p className="calc-note">
-            To qualify, lenders typically want <strong>{formatMoney(incomeNeeded)}/yr</strong> in household income (28% DTI rule).
-          </p>
-          <p className="calc-note">
-            Budget an extra <strong>$300–$800+/mo</strong> for HOA fees, which vary by building.
-          </p>
+          <p className="calc-notes-heading">What else to know</p>
+          <div className="calc-note-row">
+            <span className="calc-note-label">Income to qualify (28% DTI)</span>
+            <span className="calc-note-value">{formatMoney(incomeNeeded)}/yr</span>
+          </div>
+          <div className="calc-note-row">
+            <span className="calc-note-label">HOA fees (varies by building)</span>
+            <span className="calc-note-value">$300–$800+/mo</span>
+          </div>
         </div>
       </div>
 
@@ -315,9 +318,15 @@ function LeaseCalc() {
               </div>
             </div>
             <div className="calc-result-notes">
-              <p className="calc-note">
-                At <strong>{formatMoney(safeMin)}/mo</strong> rent you'd have roughly <strong>{formatMoney(leftAfterSafe)}</strong> left over each month for savings and spending.
-              </p>
+              <p className="calc-notes-heading">At the safe range</p>
+              <div className="calc-note-row">
+                <span className="calc-note-label">Rent</span>
+                <span className="calc-note-value">{formatMoney(safeMin)}/mo</span>
+              </div>
+              <div className="calc-note-row">
+                <span className="calc-note-label">Left for savings & spending</span>
+                <span className="calc-note-value">{formatMoney(leftAfterSafe)}/mo</span>
+              </div>
             </div>
           </>
         )}
