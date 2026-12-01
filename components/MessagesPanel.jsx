@@ -4,16 +4,8 @@ import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 
-const AGENT_NAMES = {
-  team:    'DRG Team',
-  ryan:    'Ryan H.',
-  sarah:   'Sarah M.',
-  mike:    'Mike T.',
-  jessica: 'Jessica L.',
-}
-
-function agentInitial(agent) {
-  return (AGENT_NAMES[agent] || 'D')[0].toUpperCase()
+function agentInitial(name) {
+  return (name || 'D')[0].toUpperCase()
 }
 
 function formatTime(ts) {
@@ -32,7 +24,7 @@ function formatFullTime(ts) {
 
 // ── Thread View ────────────────────────────────────────────────────
 
-function ThreadView({ agent, messages, onBack, onNewMessage }) {
+function ThreadView({ agent, messages, onBack, onNewMessage, agentNames }) {
   const { user, profile } = useAuth()
   const [reply,   setReply]   = useState('')
   const [sending, setSending] = useState(false)
@@ -79,8 +71,8 @@ function ThreadView({ agent, messages, onBack, onNewMessage }) {
           <span>Back</span>
         </button>
         <div className="chat-thread-contact">
-          <div className="chat-contact-avatar">{agentInitial(agent)}</div>
-          <span className="chat-contact-name">{AGENT_NAMES[agent] || 'DRG'}</span>
+          <div className="chat-contact-avatar">{agentInitial(agentNames[agent] || 'DRG')}</div>
+          <span className="chat-contact-name">{agentNames[agent] || 'DRG'}</span>
         </div>
         <button className="chat-new-btn" onClick={onNewMessage} aria-label="New message">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -92,7 +84,7 @@ function ThreadView({ agent, messages, onBack, onNewMessage }) {
       <div className="chat-messages">
         {thread.map(m => (
           <div key={m.id} className={`chat-bubble-wrap ${m.direction === 'inbound' ? 'inbound' : 'outbound'}`}>
-            {m.direction === 'inbound' && <span className="chat-from">{AGENT_NAMES[m.agent] || 'DRG'}</span>}
+            {m.direction === 'inbound' && <span className="chat-from">{agentNames[m.agent] || 'DRG'}</span>}
             <div className="chat-bubble">{m.content}</div>
             <span className="chat-time">{formatFullTime(m.created_at)}</span>
           </div>
@@ -123,7 +115,7 @@ function ThreadView({ agent, messages, onBack, onNewMessage }) {
 
 // ── Inbox View ─────────────────────────────────────────────────────
 
-function InboxView({ messages, onSelectAgent, onNewMessage, onClose }) {
+function InboxView({ messages, onSelectAgent, onNewMessage, onClose, agentNames }) {
   const conversations = Object.entries(
     messages.reduce((acc, m) => {
       if (!acc[m.agent]) acc[m.agent] = []
@@ -158,10 +150,10 @@ function InboxView({ messages, onSelectAgent, onNewMessage, onClose }) {
         )}
         {conversations.map(({ agent, latest }) => (
           <button key={agent} className="chat-convo-row" onClick={() => onSelectAgent(agent)}>
-            <div className="chat-convo-avatar">{agentInitial(agent)}</div>
+            <div className="chat-convo-avatar">{agentInitial(agentNames[agent] || 'DRG')}</div>
             <div className="chat-convo-body">
               <div className="chat-convo-top">
-                <span className="chat-convo-name">{AGENT_NAMES[agent] || 'DRG'}</span>
+                <span className="chat-convo-name">{agentNames[agent] || 'DRG'}</span>
                 <span className="chat-convo-time">{formatTime(latest.created_at)}</span>
               </div>
               <p className="chat-convo-preview">
@@ -185,6 +177,21 @@ export default function MessagesPanel({ onClose, onNewMessage, initialAgent }) {
   const { user } = useAuth()
   const [messages,      setMessages]      = useState([])
   const [selectedAgent, setSelectedAgent] = useState(initialAgent || null)
+  const [agentNames,    setAgentNames]    = useState({ team: 'DRG Team' })
+
+  useEffect(() => {
+    supabase.from('team_members').select('agent_key, name').then(({ data }) => {
+      if (!data) return
+      const map = { team: 'DRG Team' }
+      data.forEach(m => {
+        const parts = m.name.trim().split(' ')
+        map[m.agent_key] = parts.length >= 2
+          ? `${parts[0]} ${parts[parts.length - 1][0]}.`
+          : parts[0]
+      })
+      setAgentNames(map)
+    })
+  }, [])
 
   useEffect(() => {
     if (!user) return
@@ -219,6 +226,7 @@ export default function MessagesPanel({ onClose, onNewMessage, initialAgent }) {
             messages={messages}
             onBack={() => setSelectedAgent(null)}
             onNewMessage={onNewMessage}
+            agentNames={agentNames}
           />
         ) : (
           <InboxView
@@ -226,6 +234,7 @@ export default function MessagesPanel({ onClose, onNewMessage, initialAgent }) {
             onSelectAgent={setSelectedAgent}
             onNewMessage={onNewMessage}
             onClose={onClose}
+            agentNames={agentNames}
           />
         )}
       </div>

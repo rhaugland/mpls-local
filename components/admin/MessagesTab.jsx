@@ -12,7 +12,7 @@ function formatTime(ts) {
 
 // ── Thread ─────────────────────────────────────────────────────────
 
-function Thread({ agentKey, userId, messages, onBack }) {
+function Thread({ agentKey, userId, userName, messages, onBack }) {
   const [reply,   setReply]   = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef(null)
@@ -46,7 +46,7 @@ function Thread({ agentKey, userId, messages, onBack }) {
           </svg>
           Inbox
         </button>
-        <span className="admin-thread-label">Conversation</span>
+        <span className="admin-thread-label">{userName || 'Conversation'}</span>
       </div>
 
       <div className="admin-thread-messages">
@@ -83,6 +83,7 @@ function Thread({ agentKey, userId, messages, onBack }) {
 
 export default function MessagesTab({ teamMember }) {
   const [messages,   setMessages]   = useState([])
+  const [userNames,  setUserNames]  = useState({})
   const [selectedId, setSelectedId] = useState(null)
   const [loading,    setLoading]    = useState(true)
 
@@ -109,7 +110,24 @@ export default function MessagesTab({ teamMember }) {
       .select('*')
       .eq('agent', teamMember.agent_key)
       .order('created_at', { ascending: true })
-    setMessages(data || [])
+    const msgs = data || []
+    setMessages(msgs)
+
+    // Fetch names for unique user_ids
+    const ids = [...new Set(msgs.map(m => m.user_id).filter(Boolean))]
+    if (ids.length) {
+      const { data: profiles } = await supabase.from('profiles')
+        .select('id, first_name, last_name, email')
+        .in('id', ids)
+      if (profiles) {
+        const map = {}
+        profiles.forEach(p => {
+          const name = [p.first_name, p.last_name].filter(Boolean).join(' ')
+          map[p.id] = name || p.email || 'Unknown'
+        })
+        setUserNames(map)
+      }
+    }
     setLoading(false)
   }
 
@@ -128,6 +146,7 @@ export default function MessagesTab({ teamMember }) {
       <Thread
         agentKey={teamMember.agent_key}
         userId={selectedId}
+        userName={userNames[selectedId]}
         messages={messages}
         onBack={() => setSelectedId(null)}
       />
@@ -145,16 +164,15 @@ export default function MessagesTab({ teamMember }) {
       )}
 
       <div className="admin-inbox-list">
-        {conversations.map(({ userId, latest }) => (
+        {conversations.map(({ userId, latest }) => {
+          const name = userNames[userId] || 'Unknown'
+          const initial = name[0].toUpperCase()
+          return (
           <button key={userId} className="admin-convo-row" onClick={() => setSelectedId(userId)}>
-            <div className="admin-convo-avatar">
-              {(latest.direction !== 'inbound' ? latest.content[0] : '?').toUpperCase()}
-            </div>
+            <div className="admin-convo-avatar">{initial}</div>
             <div className="admin-convo-body">
               <div className="admin-convo-top">
-                <span className="admin-convo-label">
-                  {latest.direction === 'inbound' ? 'You replied' : 'User message'}
-                </span>
+                <span className="admin-convo-label">{name}</span>
                 <span className="admin-convo-time">
                   {new Date(latest.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                 </span>
@@ -168,7 +186,7 @@ export default function MessagesTab({ teamMember }) {
               <path d="M1.5 1.5L6.5 6.5L1.5 11.5" stroke="#aaa" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </button>
-        ))}
+        )})}
       </div>
     </div>
   )
