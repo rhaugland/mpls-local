@@ -4,21 +4,31 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 
-const AGENTS = [
-  { id: 'team',    name: 'Any agent'  },
-  { id: 'ryan',    name: 'Ryan H.'    },
-  { id: 'sarah',   name: 'Sarah M.'   },
-  { id: 'mike',    name: 'Mike T.'    },
-  { id: 'jessica', name: 'Jessica L.' },
-]
-
 export default function MessageModal({ onClose, onSent, onSignIn }) {
   const { user, profile } = useAuth()
+  const [agents,  setAgents]  = useState([{ id: 'team', name: 'Any agent' }])
   const [agent,   setAgent]   = useState('team')
   const [name,    setName]    = useState('')
   const [email,   setEmail]   = useState('')
   const [message, setMessage] = useState('')
   const [status,  setStatus]  = useState('idle') // idle | sending | sent | error
+
+  // Load team members from Supabase
+  useEffect(() => {
+    supabase.from('team_members').select('id, name, agent_key').order('sort_order')
+      .then(({ data }) => {
+        if (data?.length) {
+          const pills = data.map(m => {
+            const parts = m.name.trim().split(' ')
+            const label = parts.length >= 2
+              ? `${parts[0]} ${parts[parts.length - 1][0]}.`
+              : parts[0]
+            return { id: m.agent_key, name: label }
+          })
+          setAgents([{ id: 'team', name: 'Any agent' }, ...pills])
+        }
+      })
+  }, [])
 
   useEffect(() => {
     if (profile?.first_name || profile?.last_name) {
@@ -102,7 +112,7 @@ export default function MessageModal({ onClose, onSent, onSignIn }) {
             <div className="msg-field">
               <label className="msg-label">Who do you want to reach?</label>
               <div className="msg-agent-pills">
-                {AGENTS.map(a => (
+                {agents.map(a => (
                   <button
                     key={a.id}
                     className={`msg-agent-pill${agent === a.id ? ' active' : ''}`}
