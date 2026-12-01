@@ -197,7 +197,7 @@ export default function AppShell() {
           </div>
         </div>
         <div className="drg-header-right">
-          <button className="drg-msg-btn" onClick={() => setShowMessage(true)} aria-label="Message DRG">
+          <button className="drg-msg-btn" onClick={() => user ? setShowMessages(true) : setShowMessage(true)} aria-label="Message DRG">
             <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
               <path d="M2 15L15 2L8.5 15L7.5 9.5L2 15Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
               <path d="M7.5 9.5L15 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
