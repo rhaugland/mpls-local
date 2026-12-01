@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { supabase } from '@/lib/supabase'
 import { DRG_COMMENTS, DRG_AGENTS } from '@/data/drgComments'
 
 const DEFAULT_AGENT = {
@@ -38,19 +39,33 @@ function SkeletonCard() {
   )
 }
 
-function PlaceCard({ place }) {
+function PlaceCard({ place, dbComments }) {
   const [flipped, setFlipped] = useState(false)
   const [menuUrl, setMenuUrl] = useState(null)
   const [menuLoading, setMenuLoading] = useState(false)
 
-  const comment = DRG_COMMENTS[place.name.toLowerCase()] || null
-  const agent = comment ? (DRG_AGENTS[comment.agent] || DEFAULT_AGENT) : DEFAULT_AGENT
-  const commentText = comment?.text || DEFAULT_COMMENT_TEXT
+  // Prefer live Supabase comment over static data
+  const dbComment  = dbComments?.[place.name.toLowerCase()] || null
+  const staticComment = DRG_COMMENTS[place.name.toLowerCase()] || null
+  const commentText = dbComment?.content || staticComment?.text || DEFAULT_COMMENT_TEXT
+
+  // Build agent display from DB member or static fallback
+  const agent = dbComment
+    ? {
+        name:     dbComment.member.name,
+        title:    dbComment.member.title,
+        initials: dbComment.member.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+        color:    '#E5512A',
+        photoUrl: dbComment.member.photo_url || null,
+      }
+    : staticComment
+      ? (DRG_AGENTS[staticComment.agent] || DEFAULT_AGENT)
+      : DEFAULT_AGENT
 
   function handleFlip() {
     setFlipped(true)
-    if (comment?.menuUrl) {
-      setMenuUrl(comment.menuUrl)
+    if (staticComment?.menuUrl) {
+      setMenuUrl(staticComment.menuUrl)
       return
     }
     if (place.website && menuUrl === null && !menuLoading) {
@@ -164,12 +179,10 @@ function PlaceCard({ place }) {
               </p>
               <p className="drg-says-text">"{commentText}"</p>
               <div className="drg-agent">
-                <div
-                  className="drg-agent-avatar"
-                  style={{ background: agent.color }}
-                >
-                  {agent.initials}
-                </div>
+                {agent.photoUrl
+                  ? <img src={agent.photoUrl} alt={agent.name} className="drg-agent-photo" />
+                  : <div className="drg-agent-avatar" style={{ background: agent.color }}>{agent.initials}</div>
+                }
                 <div className="drg-agent-info">
                   <span className="drg-agent-name">{agent.name}</span>
                   <span className="drg-agent-title">{agent.title}</span>
@@ -186,9 +199,28 @@ function PlaceCard({ place }) {
 }
 
 export default function AroundTab({ nbhd }) {
-  const [category, setCategory] = useState('restaurants')
-  const [places, setPlaces]     = useState([])
-  const [loading, setLoading]   = useState(true)
+  const [category,   setCategory]   = useState('restaurants')
+  const [places,     setPlaces]     = useState([])
+  const [loading,    setLoading]    = useState(true)
+  const [dbComments, setDbComments] = useState({})
+
+  // Fetch all place_comments once (not per category)
+  useEffect(() => {
+    supabase
+      .from('place_comments')
+      .select('place_name, content, team_members(name, title, photo_url)')
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (!data) return
+        // Build map: place_name.toLowerCase() → most recent comment
+        const map = {}
+        data.forEach(row => {
+          const key = row.place_name.toLowerCase()
+          if (!map[key]) map[key] = { content: row.content, member: row.team_members }
+        })
+        setDbComments(map)
+      })
+  }, [])
 
   useEffect(() => {
     setLoading(true)
@@ -231,7 +263,7 @@ export default function AroundTab({ nbhd }) {
         <div className="dir-grid">
           {loading
             ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
-            : places.map((place, i) => <PlaceCard key={i} place={place} />)
+            : places.map((place, i) => <PlaceCard key={i} place={place} dbComments={dbComments} />)
           }
         </div>
         {!loading && places.length === 0 && (
