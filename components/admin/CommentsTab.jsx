@@ -89,43 +89,67 @@ function AddCommentView({ teamMember, onSaved }) {
         ))}
       </div>
 
-      {/* Place list */}
-      <div className="cmt-place-list">
-        {loading && (
-          <p className="admin-empty">Loading places…</p>
-        )}
+      {/* Place cards grid */}
+      <div className="dir-grid">
+        {loading && Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="dir-card skeleton">
+            <div className="dir-card-img skeleton-img" />
+            <div className="dir-card-body">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line narrow" />
+            </div>
+          </div>
+        ))}
+
         {!loading && places.length === 0 && (
           <p className="admin-empty">No places found.</p>
         )}
+
         {places.map((place, i) => {
           const isSelected = selected?.name === place.name
           return (
-            <div key={i}>
-              <button
-                className={`cmt-place-row${isSelected ? ' selected' : ''}`}
+            <div key={i} className="cmt-card-wrap">
+              <div
+                className={`dir-card${isSelected ? ' cmt-card-selected' : ''}`}
                 onClick={() => {
                   if (isSelected) { setSelected(null); setContent('') }
                   else { setSelected(place); setContent('') }
                 }}
               >
-                <div className="cmt-place-info">
-                  <span className="cmt-place-name">{place.name}</span>
-                  <span className="cmt-place-meta">
-                    {[place.category, place.distance, place.price].filter(Boolean).join(' · ')}
-                  </span>
-                </div>
-                <div className="cmt-place-right">
-                  {place.rating > 0 && (
-                    <span className="cmt-place-rating">★ {place.rating.toFixed(1)}</span>
-                  )}
-                  {isSelected
-                    ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="var(--orange)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    : <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <div className="dir-card-img-wrap">
+                  {place.image
+                    ? <div className="dir-card-img" style={{ backgroundImage: `url(${place.image})` }} />
+                    : <div className="dir-card-img dir-card-img-placeholder" />
                   }
+                  <div className="dir-card-img-badges">
+                    {place.isOpen === true  && <span className="badge-open">Open Now</span>}
+                    {place.isOpen === false && <span className="badge-closed">Closed</span>}
+                  </div>
+                  {isSelected && (
+                    <div className="cmt-card-check">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <path d="M2.5 7l3 3 6-6" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                  )}
                 </div>
-              </button>
+                <div className="dir-card-body">
+                  <div className="dir-card-top">
+                    <span className="dir-card-name">{place.name}</span>
+                    {place.rating > 0 && (
+                      <span className="dir-card-rating">★ {place.rating.toFixed(1)}</span>
+                    )}
+                  </div>
+                  <div className="dir-card-meta">
+                    {place.category && <span>{place.category}</span>}
+                    {place.category && place.distance && <span className="meta-dot">·</span>}
+                    {place.distance && <span>{place.distance}</span>}
+                    {place.price && <><span className="meta-dot">·</span><span>{place.price}</span></>}
+                  </div>
+                </div>
+              </div>
 
-              {/* Comment form slides in below selected place */}
+              {/* Comment form slides in below selected card */}
               {isSelected && (
                 <div className="cmt-inline-form">
                   <p className="cmt-inline-label">Your comment for <strong>{place.name}</strong></p>
