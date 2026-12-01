@@ -1,10 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import Header from '@/components/Header'
+import { useState, useRef, useEffect } from 'react'
+import { NEIGHBORHOODS } from '@/data/neighborhoods'
 import HomeTab from '@/components/tabs/HomeTab'
 import AroundTab from '@/components/tabs/AroundTab'
 import BuildingsTab from '@/components/tabs/BuildingsTab'
+import VibeTab from '@/components/tabs/VibeTab'
+import BuyLeaseTab from '@/components/tabs/BuyLeaseTab'
+import TeamTab from '@/components/tabs/TeamTab'
+
+// ── Icons ─────────────────────────────────────────────────────────
 
 function IconHome({ active }) {
   return (
@@ -37,16 +42,6 @@ function IconNearby({ active }) {
   )
 }
 
-function IconScores({ active }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <rect x="3" y="13" width="4" height="6" rx="1" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0} />
-      <rect x="9" y="9" width="4" height="10" rx="1" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0} />
-      <rect x="15" y="4" width="4" height="15" rx="1" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0} />
-    </svg>
-  )
-}
-
 function IconBuildings({ active }) {
   return (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
@@ -61,25 +56,131 @@ function IconBuildings({ active }) {
   )
 }
 
-const TABS = [
+function IconBuyLease({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect x="4" y="3" width="14" height="17" rx="1.5" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.08 : 0} />
+      <line x1="7.5" y1="8" x2="14.5" y2="8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="7.5" y1="11" x2="14.5" y2="11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="7.5" y1="14" x2="11.5" y2="14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconTeam({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0} />
+      <path d="M3 18c0-3 2.24-5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="14.5" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0} />
+      <path d="M14.5 13c2.76 0 5 2 5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M11 18c0-3 1.12-5 2.5-5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2 1.5" />
+    </svg>
+  )
+}
+
+// ── Context Options ───────────────────────────────────────────────
+
+const CONTEXT_OPTIONS = [
+  { type: 'drg', id: 'drg', label: 'DRG' },
+  ...NEIGHBORHOODS.map(n => ({ type: 'neighborhood', id: n.id, label: n.name, nbhd: n })),
+]
+
+// ── Context Dropdown ──────────────────────────────────────────────
+
+function ContextDropdown({ context, onChange }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    function handler(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [])
+
+  return (
+    <div className="ctx-dd" ref={ref}>
+      <button className="ctx-dd-btn" onClick={() => setOpen(o => !o)}>
+        <span>{context.label}</span>
+        <svg
+          width="12" height="12" viewBox="0 0 12 12" fill="none"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }}
+        >
+          <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <div className="ctx-dd-menu">
+          {CONTEXT_OPTIONS.map(opt => (
+            <button
+              key={opt.id}
+              className={`ctx-dd-item${context.id === opt.id ? ' active' : ''}${opt.type === 'drg' ? ' drg-item' : ''}`}
+              onClick={() => { onChange(opt); setOpen(false) }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Tab configs ───────────────────────────────────────────────────
+
+const DRG_TABS = [
+  { id: 'home',     label: 'Home',      Icon: IconHome },
+  { id: 'buylease', label: 'Buy/Lease', Icon: IconBuyLease },
+  { id: 'team',     label: 'Team',      Icon: IconTeam },
+]
+
+const NBHD_TABS = [
   { id: 'home',      label: 'Home',      Icon: IconHome },
   { id: 'nearby',    label: 'Nearby',    Icon: IconNearby },
   { id: 'buildings', label: 'Buildings', Icon: IconBuildings },
 ]
 
+// ── AppShell ──────────────────────────────────────────────────────
+
 export default function AppShell() {
+  const [context, setContext] = useState(CONTEXT_OPTIONS[0])
   const [tab, setTab] = useState('home')
+
+  function handleContextChange(opt) {
+    setContext(opt)
+    setTab('home')
+  }
+
+  const tabs = context.type === 'drg' ? DRG_TABS : NBHD_TABS
+  const nbhd = context.type === 'neighborhood' ? context.nbhd : null
 
   return (
     <div className="app-shell">
-      <Header />
+
+      <header className="drg-header">
+        <div className="drg-logo">
+          <div className="drg-logo-box">DRG</div>
+          <div className="drg-logo-label">
+            <span>DOWNTOWN</span>
+            <span>DIRECTORY</span>
+          </div>
+        </div>
+        <ContextDropdown context={context} onChange={handleContextChange} />
+      </header>
+
       <main className="tab-content">
-        {tab === 'home'      && <HomeTab />}
-        {tab === 'nearby'    && <AroundTab />}
-        {tab === 'buildings' && <BuildingsTab />}
+        {context.type === 'drg' && tab === 'home'      && <HomeTab />}
+        {context.type === 'drg' && tab === 'buylease'  && <BuyLeaseTab />}
+        {context.type === 'drg' && tab === 'team'      && <TeamTab />}
+        {context.type === 'neighborhood' && tab === 'home'      && <VibeTab nbhd={nbhd} />}
+        {context.type === 'neighborhood' && tab === 'nearby'    && <AroundTab nbhd={nbhd} />}
+        {context.type === 'neighborhood' && tab === 'buildings' && <BuildingsTab nbhd={nbhd} />}
       </main>
+
       <nav className="bottom-nav">
-        {TABS.map(({ id, label, Icon }) => (
+        {tabs.map(({ id, label, Icon }) => (
           <button
             key={id}
             className={`bottom-nav-btn${tab === id ? ' active' : ''}`}
@@ -90,6 +191,7 @@ export default function AppShell() {
           </button>
         ))}
       </nav>
+
     </div>
   )
 }

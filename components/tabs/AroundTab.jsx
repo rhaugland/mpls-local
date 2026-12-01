@@ -1,9 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { NEIGHBORHOODS } from '@/data/neighborhoods'
 import { DRG_COMMENTS, DRG_AGENTS } from '@/data/drgComments'
-import NeighborhoodDropdown from '@/components/NeighborhoodDropdown'
 
 const DEFAULT_AGENT = {
   name: 'DRG Team',
@@ -23,80 +21,6 @@ const CATEGORIES = [
   { id: 'shopping',      label: 'Shopping'       },
   { id: 'essentials',    label: 'Essentials'     },
 ]
-
-function ScoreBar({ value, max = 100 }) {
-  const pct = Math.round((value / max) * 100)
-  return (
-    <div className="score-bar-track">
-      <div className="score-bar-fill" style={{ width: `${pct}%` }} />
-    </div>
-  )
-}
-
-function NeighborhoodScorePanel({ nbhd }) {
-  const [open, setOpen] = useState(true)
-  return (
-    <div className="nbhd-score-panel">
-      <button className="nbhd-score-panel-toggle" onClick={() => setOpen(o => !o)}>
-        <div>
-          <p className="nbhd-score-panel-name">{nbhd.name}</p>
-          <p className="nbhd-score-panel-tagline">{nbhd.tagline}</p>
-        </div>
-        <svg
-          width="14" height="14" viewBox="0 0 14 14" fill="none"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0, color: 'var(--text-muted)' }}
-        >
-          <path d="M2 5L7 9L12 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </button>
-      {open && (
-        <>
-          <p className="nbhd-score-panel-desc">{nbhd.description}</p>
-          <div className="nbhd-score-panel-scores">
-            <div className="scores-metric">
-              <div className="scores-metric-header">
-                <span className="scores-metric-label">Walk Score</span>
-                <span className="scores-metric-num">{nbhd.stats.walkScore}</span>
-              </div>
-              <ScoreBar value={nbhd.stats.walkScore} />
-            </div>
-            <div className="scores-metric">
-              <div className="scores-metric-header">
-                <span className="scores-metric-label">Transit Score</span>
-                <span className="scores-metric-num">{nbhd.stats.transitScore}</span>
-              </div>
-              <ScoreBar value={nbhd.stats.transitScore} />
-            </div>
-          </div>
-          <div className="nbhd-score-panel-facts">
-            <div className="scores-fact">
-              <span className="scores-fact-num">{nbhd.stats.buildings}</span>
-              <span className="scores-fact-label">Buildings</span>
-            </div>
-            <div className="scores-fact-divider" />
-            <div className="scores-fact">
-              <span className="scores-fact-num">{nbhd.stats.medianPsf}</span>
-              <span className="scores-fact-label">Median / Sq Ft</span>
-            </div>
-          </div>
-          <div className="scores-tags">
-            {nbhd.tags.map(tag => (
-              <span key={tag} className="nbhd-tag">{tag}</span>
-            ))}
-          </div>
-          <a
-            href={nbhd.condoGuideUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nbhd-score-panel-link"
-          >
-            View Full Neighborhood Guide →
-          </a>
-        </>
-      )}
-    </div>
-  )
-}
 
 function SkeletonCard() {
   return (
@@ -125,12 +49,10 @@ function PlaceCard({ place }) {
 
   function handleFlip() {
     setFlipped(true)
-    // If we have a curated menuUrl, use it immediately
     if (comment?.menuUrl) {
       setMenuUrl(comment.menuUrl)
       return
     }
-    // Otherwise try to discover the menu page
     if (place.website && menuUrl === null && !menuLoading) {
       setMenuLoading(true)
       fetch(`/api/menu-url?site=${encodeURIComponent(place.website)}`)
@@ -263,8 +185,7 @@ function PlaceCard({ place }) {
   )
 }
 
-export default function AroundTab() {
-  const [nbhd, setNbhd]         = useState(NEIGHBORHOODS[0])
+export default function AroundTab({ nbhd }) {
   const [category, setCategory] = useState('restaurants')
   const [places, setPlaces]     = useState([])
   const [loading, setLoading]   = useState(true)
@@ -285,15 +206,8 @@ export default function AroundTab() {
     <div className="around-tab">
 
       <div className="around-header">
-        <div className="around-header-top">
-          <p className="section-eyebrow">Explore</p>
-          <NeighborhoodDropdown value={nbhd} onChange={setNbhd} />
-        </div>
+        <p className="section-eyebrow">Explore</p>
         <h2 className="section-title">What's Around</h2>
-      </div>
-
-      <div className="around-score-wrap">
-        <NeighborhoodScorePanel key={nbhd.id} nbhd={nbhd} />
       </div>
 
       <div className="cat-strip-wrap">
