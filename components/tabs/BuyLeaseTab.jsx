@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { useAuth } from '@/contexts/AuthContext'
+import { supabase } from '@/lib/supabase'
 
 function formatMoney(n) {
   return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
@@ -19,11 +21,13 @@ const PRESET_RATES = [6.0, 6.5, 6.9, 7.25, 7.5]
 // ── Buy Calculator ────────────────────────────────────────────────
 
 function BuyCalc() {
+  const { user } = useAuth()
   const [price,      setPrice]      = useState(450000)
   const [downPct,    setDownPct]    = useState(10)
   const [rate,       setRate]       = useState(6.9)
   const [customRate, setCustomRate] = useState('')
   const [term,       setTerm]       = useState(30)
+  const [saveMsg,    setSaveMsg]    = useState('')
 
   const activeRate = customRate !== '' ? parseFloat(customRate) || 0 : rate
 
@@ -37,6 +41,18 @@ function BuyCalc() {
   function handlePresetRate(r) {
     setRate(r)
     setCustomRate('')
+  }
+
+  async function handleSaveBudget() {
+    if (!user) return
+    await supabase.from('saved_budgets').upsert({
+      user_id: user.id,
+      type: 'buy',
+      data: { price, downPct, rate: activeRate, term },
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' })
+    setSaveMsg('Saved!')
+    setTimeout(() => setSaveMsg(''), 2500)
   }
 
   return (
@@ -158,6 +174,12 @@ function BuyCalc() {
             <span className="calc-note-value">$300–$800+/mo</span>
           </div>
         </div>
+
+        {user && (
+          <button className="calc-save-btn" onClick={handleSaveBudget}>
+            {saveMsg || 'Save my budget'}
+          </button>
+        )}
       </div>
 
     </div>
@@ -175,7 +197,9 @@ const BASE_EXPENSES = [
 ]
 
 function LeaseCalc() {
+  const { user } = useAuth()
   const [income, setIncome] = useState(5000)
+  const [saveMsg, setSaveMsg] = useState('')
   const [expenses, setExpenses] = useState({
     groceries: 300, transportation: 200, dining: 300, subscriptions: 100, other: 200,
   })
@@ -194,6 +218,18 @@ function LeaseCalc() {
 
   function removeItem(id) {
     setCustomItems(prev => prev.filter(item => item.id !== id))
+  }
+
+  async function handleSaveBudget() {
+    if (!user) return
+    await supabase.from('saved_budgets').upsert({
+      user_id: user.id,
+      type: 'lease',
+      data: { income, totalExpenses },
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' })
+    setSaveMsg('Saved!')
+    setTimeout(() => setSaveMsg(''), 2500)
   }
 
   const baseTotal   = Object.values(expenses).reduce((a, b) => a + b, 0)
@@ -328,6 +364,12 @@ function LeaseCalc() {
                 <span className="calc-note-value">{formatMoney(leftAfterSafe)}/mo</span>
               </div>
             </div>
+
+            {user && (
+              <button className="calc-save-btn" onClick={handleSaveBudget}>
+                {saveMsg || 'Save my budget'}
+              </button>
+            )}
           </>
         )}
       </div>

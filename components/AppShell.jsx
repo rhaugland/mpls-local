@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { NEIGHBORHOODS } from '@/data/neighborhoods'
+import { useAuth } from '@/contexts/AuthContext'
 import HomeTab from '@/components/tabs/HomeTab'
 import AroundTab from '@/components/tabs/AroundTab'
 import BuildingsTab from '@/components/tabs/BuildingsTab'
@@ -9,6 +10,8 @@ import VibeTab from '@/components/tabs/VibeTab'
 import BuyLeaseTab from '@/components/tabs/BuyLeaseTab'
 import TeamTab from '@/components/tabs/TeamTab'
 import MessageModal from '@/components/MessageModal'
+import AuthModal from '@/components/AuthModal'
+import ProfilePanel from '@/components/ProfilePanel'
 
 // ── Icons ─────────────────────────────────────────────────────────
 
@@ -80,34 +83,36 @@ function ContextDropdown({ context, onChange }) {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const label = context.type === 'drg'
-    ? 'DRG'
-    : context.intent === 'buy'   ? `${context.label} · Buy`
-    : context.intent === 'lease' ? `${context.label} · Lease`
-    : context.label
+  const hasNeighborhood = context.type === 'neighborhood'
 
   return (
     <div className="ctx-dd" ref={ref}>
-      <button className="ctx-dd-btn" onClick={() => setOpen(o => !o)}>
-        <span>{label}</span>
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"
+      <button className="ctx-dd-btn ctx-dd-btn-icon" onClick={() => setOpen(o => !o)} aria-label="Switch neighborhood">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="1" y="5" width="9" height="11" rx="1" stroke="currentColor" strokeWidth="1.4"/>
+          <rect x="10" y="8" width="7" height="8" rx="1" stroke="currentColor" strokeWidth="1.4"/>
+          <line x1="3.5" y1="8" x2="7.5" y2="8" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+          <line x1="3.5" y1="11" x2="7.5" y2="11" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+          <line x1="3.5" y1="14" x2="7.5" y2="14" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+          <line x1="12" y1="11" x2="15" y2="11" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+          <line x1="12" y1="14" x2="15" y2="14" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+        </svg>
+        {hasNeighborhood && <span className="ctx-dd-active-dot" />}
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
           style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }}
         >
-          <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       </button>
 
       {open && (
         <div className="ctx-dd-menu">
-          {/* DRG */}
           <button
             className={`ctx-dd-item drg-item${context.type === 'drg' ? ' active' : ''}`}
             onClick={() => { onChange({ type: 'drg', id: 'drg', label: 'DRG' }); setOpen(false) }}
           >
             DRG
           </button>
-
-          {/* Neighborhoods with Buy / Lease intent pills */}
           {NEIGHBORHOODS.map(n => {
             const opt = { type: 'neighborhood', id: n.id, label: n.name, nbhd: n }
             const isSelected = context.type === 'neighborhood' && context.id === n.id
@@ -159,18 +164,23 @@ const NBHD_TABS = [
 // ── AppShell ──────────────────────────────────────────────────────
 
 export default function AppShell() {
-  const [context, setContext]     = useState({ type: 'drg', id: 'drg', label: 'DRG' })
-  const [tab, setTab]             = useState('home')
+  const { user, profile } = useAuth()
+  const [context,     setContext]     = useState({ type: 'drg', id: 'drg', label: 'DRG' })
+  const [tab,         setTab]         = useState('home')
   const [showMessage, setShowMessage] = useState(false)
+  const [showAuth,    setShowAuth]    = useState(false)
 
   function handleContextChange(opt) {
     setContext(opt)
     setTab('home')
   }
 
-  const tabs = context.type === 'drg' ? DRG_TABS : NBHD_TABS
+  const tabs   = context.type === 'drg' ? DRG_TABS : NBHD_TABS
   const nbhd   = context.type === 'neighborhood' ? context.nbhd   : null
   const intent = context.type === 'neighborhood' ? context.intent : null
+
+  // Person button — shows initials when logged in
+  const userInitial = profile?.first_name?.[0] || user?.email?.[0] || null
 
   return (
     <div className="app-shell">
@@ -186,9 +196,23 @@ export default function AppShell() {
         <div className="drg-header-right">
           <button className="drg-msg-btn" onClick={() => setShowMessage(true)} aria-label="Message DRG">
             <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
-              <path d="M2 15L15 2L8.5 15L7.5 9.5L2 15Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-              <path d="M7.5 9.5L15 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M2 15L15 2L8.5 15L7.5 9.5L2 15Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
+              <path d="M7.5 9.5L15 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
             </svg>
+          </button>
+          <button
+            className={`drg-auth-btn${userInitial ? ' signed-in' : ''}`}
+            onClick={() => setShowAuth(true)}
+            aria-label={user ? 'My account' : 'Sign in'}
+          >
+            {userInitial ? (
+              <span className="drg-auth-initials">{userInitial.toUpperCase()}</span>
+            ) : (
+              <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
+                <circle cx="8.5" cy="5.5" r="2.8" stroke="currentColor" strokeWidth="1.4"/>
+                <path d="M2 15c0-3.59 2.91-6.5 6.5-6.5S15 11.41 15 15" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+              </svg>
+            )}
           </button>
           <ContextDropdown context={context} onChange={handleContextChange} />
         </div>
@@ -217,6 +241,11 @@ export default function AppShell() {
       </nav>
 
       {showMessage && <MessageModal onClose={() => setShowMessage(false)} />}
+      {showAuth && (
+        user
+          ? <ProfilePanel onClose={() => setShowAuth(false)} />
+          : <AuthModal    onClose={() => setShowAuth(false)} />
+      )}
 
     </div>
   )

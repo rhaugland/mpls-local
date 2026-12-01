@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useAuth } from '@/contexts/AuthContext'
+import { supabase } from '@/lib/supabase'
 
 const AGENTS = [
   { id: 'team',    name: 'Any agent'  },
@@ -11,11 +13,19 @@ const AGENTS = [
 ]
 
 export default function MessageModal({ onClose }) {
+  const { user, profile } = useAuth()
   const [agent,   setAgent]   = useState('team')
   const [name,    setName]    = useState('')
   const [email,   setEmail]   = useState('')
   const [message, setMessage] = useState('')
   const [status,  setStatus]  = useState('idle') // idle | sending | sent | error
+
+  useEffect(() => {
+    if (profile?.first_name || profile?.last_name) {
+      setName([profile.first_name, profile.last_name].filter(Boolean).join(' '))
+    }
+    if (user?.email) setEmail(user.email)
+  }, [user, profile])
 
   async function handleSend() {
     if (!name.trim() || !message.trim()) return
@@ -27,6 +37,13 @@ export default function MessageModal({ onClose }) {
         body: JSON.stringify({ name, email, message, agent }),
       })
       if (!res.ok) throw new Error()
+      if (user) {
+        await supabase.from('messages').insert({
+          user_id: user.id,
+          content: message,
+          agent,
+        })
+      }
       setStatus('sent')
     } catch {
       setStatus('error')
