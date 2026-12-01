@@ -3589,6 +3589,195 @@ button { font-family: inherit; cursor: pointer; }
   padding: 2px 0;
 }
 
+/* ─── Comments Tab ──────────────────────────── */
+
+.admin-subtabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+}
+
+.admin-subtab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-subtab.active {
+  background: var(--white);
+  color: var(--navy);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.cmt-nbhd-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.cmt-nbhd-pill {
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.cmt-nbhd-pill.active {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.cmt-cat-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+}
+.cmt-cat-strip::-webkit-scrollbar { display: none; }
+
+.cmt-place-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmt-place-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: inherit;
+}
+
+.cmt-place-row.selected {
+  border-color: var(--orange);
+  background: #FFF8F5;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.cmt-place-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmt-place-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.cmt-place-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cmt-place-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cmt-place-rating {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cmt-inline-form {
+  background: #FFF8F5;
+  border: 1.5px solid var(--orange);
+  border-top: none;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.cmt-inline-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cmt-inline-label strong { color: var(--navy); }
+
+.cmt-inline-form .admin-btn-primary { margin-top: 0; }
+
+.cmt-mine-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.cmt-row-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.cmt-edit-btn {
+  background: none;
+  border: none;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  padding: 2px 0;
+}
+
+.cmt-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cmt-edit-actions .admin-btn-primary,
+.cmt-edit-actions .admin-btn-ghost {
+  padding: 10px;
+  font-size: 12px;
+}
+
 /* ─── Save Budget Button ────────────────────── */
 
 .calc-login-hint {
