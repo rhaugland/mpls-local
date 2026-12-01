@@ -127,9 +127,9 @@ function ContextDropdown({ context, onChange }) {
           </button>
           <button
             className={`ctx-dd-item mn-item${context.type === 'mn' ? ' active' : ''}`}
-            onClick={() => { onChange({ type: 'mn', id: 'mn', label: 'Minnesota eh' }); setOpen(false) }}
+            onClick={() => { onChange({ type: 'mn', id: 'mn', label: 'Explore MN' }); setOpen(false) }}
           >
-            Minnesota eh
+            Explore MN
           </button>
           {NEIGHBORHOODS.map(n => {
             const opt = { type: 'neighborhood', id: n.id, label: n.name, nbhd: n }
@@ -180,7 +180,7 @@ const NBHD_TABS = [
 ]
 
 const MN_TABS = [
-  { id: 'mn', label: 'Minnesota', Icon: IconMN },
+  { id: 'mn', label: 'Explore MN', Icon: IconMN },
 ]
 
 // ── AppShell ──────────────────────────────────────────────────────
