@@ -38,12 +38,20 @@ export default function MessageModal({ onClose, onSent, onSignIn }) {
       })
       if (!res.ok) throw new Error()
       if (user) {
-        await supabase.from('messages').insert({
+        const { error: insertErr } = await supabase.from('messages').insert({
           user_id:   user.id,
           content:   message,
           direction: 'outbound',
           agent,
         })
+        // If direction column doesn't exist yet, retry without it
+        if (insertErr) {
+          await supabase.from('messages').insert({
+            user_id: user.id,
+            content: message,
+            agent,
+          })
+        }
       }
       if (onSent) { onSent(); return }
       setStatus('sent')
