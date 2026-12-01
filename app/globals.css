@@ -2374,3 +2374,136 @@ button { font-family: inherit; cursor: pointer; }
 
 .calc-range-num.safe    { color: var(--green); }
 .calc-range-num.stretch { color: var(--orange); }
+
+/* ─── Calculator extras ─────────────────────── */
+
+/* Notes — clean paragraphs, no flex */
+.calc-result-notes {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.calc-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.calc-note strong {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Custom rate input */
+.calc-custom-rate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+}
+
+.calc-custom-rate-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex: 1;
+}
+
+.calc-custom-rate-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.calc-custom-rate-input {
+  width: 64px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--navy);
+  text-align: right;
+  background: transparent;
+  font-family: inherit;
+}
+
+.calc-custom-rate-input::-webkit-inner-spin-button,
+.calc-custom-rate-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.calc-custom-rate-pct {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* Custom lease line items */
+.calc-expense-row.custom {
+  border-bottom: 1px dashed var(--border);
+}
+
+.calc-custom-label-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.calc-remove-btn {
+  background: none;
+  border: none;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.calc-remove-btn:active { color: var(--orange); }
+
+.calc-add-item {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+.calc-add-label-input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--navy);
+  background: var(--white);
+  outline: none;
+  min-width: 0;
+}
+
+.calc-add-label-input::placeholder { color: var(--text-muted); }
+.calc-add-label-input:focus { border-color: var(--navy); }
+
+.calc-add-btn {
+  flex-shrink: 0;
+  padding: 9px 14px;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}

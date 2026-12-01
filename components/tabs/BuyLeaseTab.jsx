@@ -14,20 +14,30 @@ function calcMonthlyPayment(price, downPct, annualRate, termYears) {
   return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)
 }
 
+const PRESET_RATES = [6.0, 6.5, 6.9, 7.25, 7.5]
+
 // ── Buy Calculator ────────────────────────────────────────────────
 
 function BuyCalc() {
-  const [price,   setPrice]   = useState(450000)
-  const [downPct, setDownPct] = useState(10)
-  const [rate,    setRate]    = useState(6.9)
-  const [term,    setTerm]    = useState(30)
+  const [price,      setPrice]      = useState(450000)
+  const [downPct,    setDownPct]    = useState(10)
+  const [rate,       setRate]       = useState(6.9)
+  const [customRate, setCustomRate] = useState('')
+  const [term,       setTerm]       = useState(30)
+
+  const activeRate = customRate !== '' ? parseFloat(customRate) || 0 : rate
 
   const down               = Math.round(price * downPct / 100)
   const loan               = price - down
-  const monthly            = calcMonthlyPayment(price, downPct, rate, term)
-  const firstMonthInterest = loan * (rate / 100 / 12)
+  const monthly            = calcMonthlyPayment(price, downPct, activeRate, term)
+  const firstMonthInterest = loan * (activeRate / 100 / 12)
   const firstMonthEquity   = monthly - firstMonthInterest
   const incomeNeeded       = (monthly * 12) / 0.28
+
+  function handlePresetRate(r) {
+    setRate(r)
+    setCustomRate('')
+  }
 
   return (
     <div className="calc-wrap">
@@ -74,11 +84,31 @@ function BuyCalc() {
         <label className="calc-label">Interest rate</label>
         <p className="calc-hint">Minneapolis rates today are roughly 6.5–7.5% — your lender will confirm</p>
         <div className="calc-chips">
-          {[6.0, 6.5, 6.9, 7.25, 7.5].map(r => (
-            <button key={r} className={`calc-chip${rate === r ? ' active' : ''}`} onClick={() => setRate(r)}>
+          {PRESET_RATES.map(r => (
+            <button
+              key={r}
+              className={`calc-chip${customRate === '' && rate === r ? ' active' : ''}`}
+              onClick={() => handlePresetRate(r)}
+            >
               {r}%
             </button>
           ))}
+        </div>
+        <div className="calc-custom-rate">
+          <span className="calc-custom-rate-label">Custom rate</span>
+          <div className="calc-custom-rate-wrap">
+            <input
+              type="number"
+              className="calc-custom-rate-input"
+              placeholder="e.g. 7.1"
+              step="0.1"
+              min="1"
+              max="20"
+              value={customRate}
+              onChange={e => setCustomRate(e.target.value)}
+            />
+            <span className="calc-custom-rate-pct">%</span>
+          </div>
         </div>
       </div>
 
@@ -119,12 +149,10 @@ function BuyCalc() {
 
         <div className="calc-result-notes">
           <p className="calc-note">
-            <span className="calc-note-icon">💡</span>
-            To qualify at this price, lenders typically want around <strong>{formatMoney(incomeNeeded)}/yr</strong> in household income (28% DTI rule).
+            To qualify, lenders typically want <strong>{formatMoney(incomeNeeded)}/yr</strong> in household income (28% DTI rule).
           </p>
           <p className="calc-note">
-            <span className="calc-note-icon">🏢</span>
-            Add <strong>$300–$800+/mo</strong> for HOA fees, which vary by building and cover things like amenities, water, and exterior maintenance.
+            Budget an extra <strong>$300–$800+/mo</strong> for HOA fees, which vary by building.
           </p>
         </div>
       </div>
@@ -135,12 +163,12 @@ function BuyCalc() {
 
 // ── Lease Calculator ──────────────────────────────────────────────
 
-const EXPENSE_FIELDS = [
-  { id: 'groceries',      label: 'Groceries',               hint: 'Monthly food shopping' },
-  { id: 'transportation', label: 'Transportation',           hint: 'Car, gas, transit, Uber, etc.' },
-  { id: 'dining',         label: 'Dining & entertainment',   hint: 'Restaurants, bars, activities' },
-  { id: 'subscriptions',  label: 'Subscriptions',            hint: 'Streaming, gym, apps, etc.' },
-  { id: 'other',          label: 'Other monthly expenses',   hint: 'Anything else recurring' },
+const BASE_EXPENSES = [
+  { id: 'groceries',      label: 'Groceries',              hint: 'Monthly food shopping' },
+  { id: 'transportation', label: 'Transportation',          hint: 'Car, gas, transit, Uber, etc.' },
+  { id: 'dining',         label: 'Dining & entertainment',  hint: 'Restaurants, bars, activities' },
+  { id: 'subscriptions',  label: 'Subscriptions',           hint: 'Streaming, gym, apps, etc.' },
+  { id: 'other',          label: 'Other expenses',          hint: 'Anything else recurring' },
 ]
 
 function LeaseCalc() {
@@ -148,8 +176,26 @@ function LeaseCalc() {
   const [expenses, setExpenses] = useState({
     groceries: 300, transportation: 200, dining: 300, subscriptions: 100, other: 200,
   })
+  const [customItems, setCustomItems] = useState([])
+  const [newLabel, setNewLabel] = useState('')
 
-  const totalExpenses = Object.values(expenses).reduce((a, b) => a + b, 0)
+  function addItem() {
+    if (!newLabel.trim()) return
+    setCustomItems(prev => [...prev, { id: Date.now(), label: newLabel.trim(), amount: 0 }])
+    setNewLabel('')
+  }
+
+  function updateAmount(id, val) {
+    setCustomItems(prev => prev.map(item => item.id === id ? { ...item, amount: Math.max(0, +val || 0) } : item))
+  }
+
+  function removeItem(id) {
+    setCustomItems(prev => prev.filter(item => item.id !== id))
+  }
+
+  const baseTotal   = Object.values(expenses).reduce((a, b) => a + b, 0)
+  const customTotal = customItems.reduce((a, b) => a + (b.amount || 0), 0)
+  const totalExpenses = baseTotal + customTotal
   const remaining     = income - totalExpenses
 
   const safeMin    = Math.round(income * 0.25 / 50) * 50
@@ -188,7 +234,8 @@ function LeaseCalc() {
       <div className="calc-field">
         <label className="calc-label">Your monthly expenses (not counting rent)</label>
         <p className="calc-hint">The more accurate, the better your recommendation</p>
-        {EXPENSE_FIELDS.map(f => (
+
+        {BASE_EXPENSES.map(f => (
           <div key={f.id} className="calc-expense-row">
             <div>
               <p className="calc-expense-label">{f.label}</p>
@@ -206,6 +253,38 @@ function LeaseCalc() {
             </div>
           </div>
         ))}
+
+        {customItems.map(item => (
+          <div key={item.id} className="calc-expense-row custom">
+            <div className="calc-custom-label-wrap">
+              <p className="calc-expense-label">{item.label}</p>
+              <button className="calc-remove-btn" onClick={() => removeItem(item.id)}>Remove</button>
+            </div>
+            <div className="calc-expense-input-wrap">
+              <span className="calc-expense-dollar">$</span>
+              <input
+                type="number"
+                className="calc-expense-input"
+                value={item.amount}
+                min={0}
+                onChange={e => updateAmount(item.id, e.target.value)}
+              />
+            </div>
+          </div>
+        ))}
+
+        <div className="calc-add-item">
+          <input
+            type="text"
+            className="calc-add-label-input"
+            placeholder="Add an expense (e.g. student loans)"
+            value={newLabel}
+            onChange={e => setNewLabel(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && addItem()}
+          />
+          <button className="calc-add-btn" onClick={addItem}>+ Add</button>
+        </div>
+
         <div className="calc-expenses-total">
           <span>Total non-rent expenses</span>
           <strong>{formatMoney(totalExpenses)}/mo</strong>
@@ -235,10 +314,8 @@ function LeaseCalc() {
                 <span className="calc-range-num stretch">{formatMoney(stretchMin)}–{formatMoney(stretchMax)}</span>
               </div>
             </div>
-
             <div className="calc-result-notes">
               <p className="calc-note">
-                <span className="calc-note-icon">💡</span>
                 At <strong>{formatMoney(safeMin)}/mo</strong> rent you'd have roughly <strong>{formatMoney(leftAfterSafe)}</strong> left over each month for savings and spending.
               </p>
             </div>
