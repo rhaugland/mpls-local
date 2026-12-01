@@ -34,6 +34,11 @@ export default function AuthModal({ onClose }) {
         email,
       })
     }
+    // If email confirmation is on, signUp returns no session — sign in explicitly
+    if (!data.session) {
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      if (signInError) { setError('Account created — check your email to confirm before signing in.'); setLoading(false); return }
+    }
     onClose()
     setLoading(false)
   }
