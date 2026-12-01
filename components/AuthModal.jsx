@@ -26,18 +26,20 @@ export default function AuthModal({ onClose }) {
     setLoading(true); setError('')
     const { data, error } = await supabase.auth.signUp({ email, password })
     if (error) { setError(error.message); setLoading(false); return }
-    if (data.user) {
-      await supabase.from('profiles').insert({
-        id: data.user.id,
+    // If no session yet (email confirmation on), sign in explicitly first
+    if (!data.session) {
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      if (signInError) { setError('Account created — check your email to confirm before signing in.'); setLoading(false); return }
+    }
+    // Save profile now that a session is guaranteed
+    const { data: { user: authUser } } = await supabase.auth.getUser()
+    if (authUser) {
+      await supabase.from('profiles').upsert({
+        id:         authUser.id,
         first_name: firstName.trim(),
         last_name:  lastName.trim(),
         email,
       })
-    }
-    // If email confirmation is on, signUp returns no session — sign in explicitly
-    if (!data.session) {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
-      if (signInError) { setError('Account created — check your email to confirm before signing in.'); setLoading(false); return }
     }
     onClose()
     setLoading(false)
