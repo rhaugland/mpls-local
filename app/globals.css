@@ -3080,6 +3080,50 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: center;
   background: var(--orange);
   flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0;
+}
+
+/* Admin account panel */
+.admin-account-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+}
+
+.admin-account-sheet {
+  width: 100%;
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  padding: 8px 0 32px;
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.admin-account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.admin-account-body {
+  padding: 16px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-account-row {
+  display: flex;
+  gap: 10px;
 }
 
 .admin-me-photo {

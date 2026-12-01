@@ -2,9 +2,116 @@
 
 import { useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { supabase } from '@/lib/supabase'
 import ProfileTab  from '@/components/admin/ProfileTab'
 import MessagesTab from '@/components/admin/MessagesTab'
 import CommentsTab from '@/components/admin/CommentsTab'
+
+// ── Account Panel ──────────────────────────────────────────────────
+
+function AccountPanel({ teamMember, onClose, onUpdateMember }) {
+  const nameParts  = teamMember.name.trim().split(' ')
+  const [firstName, setFirstName] = useState(nameParts[0] || '')
+  const [lastName,  setLastName]  = useState(nameParts.slice(1).join(' ') || '')
+  const [email,     setEmail]     = useState('')
+  const [password,  setPassword]  = useState('')
+  const [confirm,   setConfirm]   = useState('')
+  const [saving,    setSaving]    = useState(false)
+  const [msg,       setMsg]       = useState('')
+  const [err,       setErr]       = useState('')
+
+  // Load current email from Supabase auth
+  useState(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user?.email) setEmail(data.user.email)
+    })
+  })
+
+  async function handleSave() {
+    setErr(''); setMsg('')
+    if (password && password !== confirm) { setErr('Passwords do not match.'); return }
+    if (password && password.length < 6)  { setErr('Password must be at least 6 characters.'); return }
+    setSaving(true)
+
+    // Update name in team_members
+    const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ')
+    if (fullName && fullName !== teamMember.name) {
+      const { data, error } = await supabase.from('team_members')
+        .update({ name: fullName }).eq('id', teamMember.id).select().single()
+      if (!error && data) onUpdateMember(data)
+      else { setErr('Could not update name.'); setSaving(false); return }
+    }
+
+    // Update email and/or password via Supabase Auth
+    const authUpdates = {}
+    const { data: { user } } = await supabase.auth.getUser()
+    if (email.trim() && email.trim() !== user?.email) authUpdates.email = email.trim()
+    if (password) authUpdates.password = password
+
+    if (Object.keys(authUpdates).length > 0) {
+      const { error: authErr } = await supabase.auth.updateUser(authUpdates)
+      if (authErr) { setErr(authErr.message); setSaving(false); return }
+    }
+
+    setSaving(false)
+    setMsg('Saved!')
+    setPassword(''); setConfirm('')
+    setTimeout(() => setMsg(''), 2500)
+  }
+
+  return (
+    <div className="admin-account-overlay" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="admin-account-sheet">
+        <div className="msg-handle" />
+        <div className="admin-account-header">
+          <p className="admin-panel-title" style={{ margin: 0 }}>My Account</p>
+          <button className="msg-close-btn" onClick={onClose}>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div className="admin-account-body">
+          <div className="admin-account-row">
+            <div className="admin-field" style={{ flex: 1 }}>
+              <label className="admin-label">First name</label>
+              <input className="admin-input" value={firstName} onChange={e => setFirstName(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ flex: 1 }}>
+              <label className="admin-label">Last name</label>
+              <input className="admin-input" value={lastName} onChange={e => setLastName(e.target.value)} />
+            </div>
+          </div>
+
+          <div className="admin-field">
+            <label className="admin-label">Email</label>
+            <input className="admin-input" type="email" value={email} onChange={e => setEmail(e.target.value)} />
+          </div>
+
+          <div className="admin-field">
+            <label className="admin-label">New password</label>
+            <p className="admin-field-hint">Leave blank to keep current password</p>
+            <input className="admin-input" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} />
+          </div>
+
+          {password && (
+            <div className="admin-field">
+              <label className="admin-label">Confirm password</label>
+              <input className="admin-input" type="password" placeholder="••••••••" value={confirm} onChange={e => setConfirm(e.target.value)} />
+            </div>
+          )}
+
+          {err && <p className="admin-error">{err}</p>}
+
+          <button className="admin-btn-primary" onClick={handleSave} disabled={saving}>
+            {msg || (saving ? 'Saving…' : 'Save changes')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function IconMessages({ active }) {
   return (
@@ -44,7 +151,8 @@ const TABS = [
 
 export default function AdminApp({ teamMember, onUpdateMember }) {
   const { signOut } = useAuth()
-  const [tab, setTab] = useState('messages')
+  const [tab,         setTab]         = useState('messages')
+  const [showAccount, setShowAccount] = useState(false)
 
   const initials = teamMember.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
@@ -60,12 +168,12 @@ export default function AdminApp({ teamMember, onUpdateMember }) {
           </div>
         </div>
         <div className="drg-header-right">
-          <div className="admin-me-chip">
+          <button className="admin-me-chip" onClick={() => setShowAccount(true)} aria-label="My account">
             {teamMember.photo_url
               ? <img src={teamMember.photo_url} alt={teamMember.name} className="admin-me-photo" />
               : <span className="admin-me-initials">{initials}</span>
             }
-          </div>
+          </button>
           <button className="drg-auth-btn" onClick={signOut} aria-label="Sign out">
             <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
               <path d="M5 7.5h8M10 5l3 2.5L10 10M6 3H2v9h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -92,6 +200,14 @@ export default function AdminApp({ teamMember, onUpdateMember }) {
           </button>
         ))}
       </nav>
+
+      {showAccount && (
+        <AccountPanel
+          teamMember={teamMember}
+          onClose={() => setShowAccount(false)}
+          onUpdateMember={onUpdateMember}
+        />
+      )}
 
     </div>
   )
