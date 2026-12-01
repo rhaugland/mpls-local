@@ -175,10 +175,12 @@ function BuyCalc() {
           </div>
         </div>
 
-        {user && (
+        {user ? (
           <button className="calc-save-btn" onClick={handleSaveBudget}>
             {saveMsg || 'Save my budget'}
           </button>
+        ) : (
+          <p className="calc-login-hint">Sign in to save this to your account</p>
         )}
       </div>
 
@@ -365,10 +367,12 @@ function LeaseCalc() {
               </div>
             </div>
 
-            {user && (
+            {user ? (
               <button className="calc-save-btn" onClick={handleSaveBudget}>
                 {saveMsg || 'Save my budget'}
               </button>
+            ) : (
+              <p className="calc-login-hint">Sign in to save this to your account</p>
             )}
           </>
         )}

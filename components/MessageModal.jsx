@@ -12,7 +12,7 @@ const AGENTS = [
   { id: 'jessica', name: 'Jessica L.' },
 ]
 
-export default function MessageModal({ onClose, onSent }) {
+export default function MessageModal({ onClose, onSent, onSignIn }) {
   const { user, profile } = useAuth()
   const [agent,   setAgent]   = useState('team')
   const [name,    setName]    = useState('')
@@ -72,7 +72,13 @@ export default function MessageModal({ onClose, onSent }) {
           </button>
         </div>
 
-        {status === 'sent' ? (
+        {!user ? (
+          <div className="msg-signin-gate">
+            <p className="msg-signin-title">Sign in to send a message</p>
+            <p className="msg-signin-text">Create a free account to message the DRG team and track your conversation.</p>
+            <button className="msg-send-btn" onClick={onSignIn}>Sign in / Create account</button>
+          </div>
+        ) : status === 'sent' ? (
           <div className="msg-success">
             <div className="msg-success-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -151,3 +157,4 @@ export default function MessageModal({ onClose, onSent }) {
     </div>
   )
 }
+

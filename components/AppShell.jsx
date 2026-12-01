@@ -246,6 +246,7 @@ export default function AppShell() {
         <MessageModal
           onClose={() => setShowMessage(false)}
           onSent={() => { setShowMessage(false); setShowMessages(true) }}
+          onSignIn={() => { setShowMessage(false); setShowAuth(true) }}
         />
       )}
       {showMessages && (
