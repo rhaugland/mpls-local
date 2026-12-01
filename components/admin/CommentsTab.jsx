@@ -41,7 +41,6 @@ function AddCommentView({ teamMember, onSaved }) {
     setSaving(true)
     const { error } = await supabase.from('place_comments').insert({
       team_member_id: teamMember.id,
-      agent_key:      teamMember.agent_key,
       place_name:     selected.name,
       content:        content.trim(),
     })
