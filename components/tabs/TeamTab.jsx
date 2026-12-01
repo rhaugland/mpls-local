@@ -49,9 +49,10 @@ export default function TeamTab() {
 
             return (
               <div key={m.id || m.agent_key} className="team-agent-card">
-                <div className="team-agent-avatar" style={{ background: color }}>
-                  {initials}
-                </div>
+                {m.photo_url
+                  ? <img src={m.photo_url} alt={m.name} className="team-agent-photo" />
+                  : <div className="team-agent-avatar" style={{ background: color }}>{initials}</div>
+                }
                 <div className="team-agent-info">
                   <span className="team-agent-name">{m.name}</span>
                   <span className="team-agent-title">{m.title}</span>

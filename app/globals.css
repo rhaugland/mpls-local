@@ -1984,6 +1984,15 @@ button { font-family: inherit; cursor: pointer; }
   align-items: flex-start;
 }
 
+.team-agent-photo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+}
+
 .team-agent-avatar {
   width: 48px;
   height: 48px;
@@ -2933,6 +2942,85 @@ button { font-family: inherit; cursor: pointer; }
 .admin-me-name {
   font-size: 13px;
   font-weight: 600;
+}
+
+/* Admin header chip (new AdminApp) */
+.admin-me-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+
+.admin-me-photo {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.admin-me-initials {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: 0.03em;
+}
+
+/* Admin profile photo upload */
+.admin-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.admin-photo-preview {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.admin-photo-preview:active .admin-photo-overlay { opacity: 1; }
+
+.admin-photo-img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-photo-initials {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--white);
+}
+
+.admin-photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--white);
+  opacity: 0;
+  transition: opacity 0.2s;
 }
 
 .admin-signout-btn {
