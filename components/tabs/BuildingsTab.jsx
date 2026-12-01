@@ -85,14 +85,14 @@ const TYPE_COLORS = {
   'Loft':      { bg: '#FFF7ED', color: '#C2410C' },
 }
 
-function idxUrl(address) {
-  const q = encodeURIComponent(address + ', Minneapolis, MN')
-  return `https://www.drgmpls.com/idx/?search_location=${q}&search_type%5B0%5D=Residential&feed=rmlsmn&quicksearch=true&usersearch=1&refine=true`
-}
-
 function BuildingCard({ b }) {
-  const [flipped, setFlipped] = useState(false)
+  const [flipped, setFlipped]   = useState(false)
+  const [filter, setFilter]     = useState('For Sale')
   const typeStyle = TYPE_COLORS[b.type] || { bg: '#F3F4F6', color: '#374151' }
+  const listings  = b.listings || []
+  const forSale   = listings.filter(l => l.status === 'For Sale')
+  const forRent   = listings.filter(l => l.status === 'For Rent')
+  const visible   = filter === 'For Sale' ? forSale : forRent
 
   return (
     <div className={`bldg-flip-card${flipped ? ' flipped' : ''}`}>
@@ -100,24 +100,20 @@ function BuildingCard({ b }) {
 
         {/* Front */}
         <div className="bldg-flip-front" onClick={() => setFlipped(true)}>
-          {b.image && (
-            <div className="building-card-img" style={{ backgroundImage: `url(${b.image})` }}>
-              <div className="bldg-img-overlay">
-                <span
-                  className="building-type-badge"
-                  style={{ background: typeStyle.bg, color: typeStyle.color }}
-                >
-                  {b.type}
-                </span>
-              </div>
-              <div className="flip-hint">Tap for listings</div>
+          <div className="building-card-img" style={b.image ? { backgroundImage: `url(${b.image})` } : {}}>
+            <div className="bldg-img-overlay">
+              <span className="building-type-badge" style={{ background: typeStyle.bg, color: typeStyle.color }}>
+                {b.type}
+              </span>
+              {listings.length > 0 && (
+                <span className="bldg-listing-count">{listings.length} listing{listings.length !== 1 ? 's' : ''}</span>
+              )}
             </div>
-          )}
+            <div className="flip-hint">Tap for listings</div>
+          </div>
           <div className="building-card-body">
-            <div className="building-card-top">
-              <h3 className="building-name">{b.name}</h3>
-              <p className="building-address">{b.address}</p>
-            </div>
+            <h3 className="building-name">{b.name}</h3>
+            <p className="building-address">{b.address}</p>
             <p className="building-highlight">{b.highlight}</p>
             <div className="building-meta-row">
               <div className="building-meta-item">
@@ -141,25 +137,68 @@ function BuildingCard({ b }) {
         {/* Back */}
         <div className="bldg-flip-back">
           <div className="bldg-flip-back-inner">
+
             <div className="bldg-back-header">
               <div>
                 <p className="bldg-back-name">{b.name}</p>
-                <p className="bldg-back-address">Live MLS listings</p>
+                <p className="bldg-back-address">{b.address}</p>
               </div>
-              <button className="flip-close-btn" onClick={() => setFlipped(false)}>
+              <button className="flip-close-btn" onClick={e => { e.stopPropagation(); setFlipped(false) }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
                 </svg>
               </button>
             </div>
-            {flipped && (
-              <iframe
-                src={idxUrl(b.address)}
-                className="bldg-idx-frame"
-                title={`Listings at ${b.name}`}
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              />
+
+            <div className="bldg-filter-toggle">
+              {['For Sale', 'For Rent'].map(opt => (
+                <button
+                  key={opt}
+                  className={`bldg-filter-btn${filter === opt ? ' active' : ''}`}
+                  onClick={e => { e.stopPropagation(); setFilter(opt) }}
+                >
+                  {opt}
+                  {opt === 'For Sale' && forSale.length > 0 && (
+                    <span className="bldg-filter-count">{forSale.length}</span>
+                  )}
+                  {opt === 'For Rent' && forRent.length > 0 && (
+                    <span className="bldg-filter-count">{forRent.length}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {visible.length > 0 ? (
+              <div className="bldg-listings">
+                {visible.map((l, i) => (
+                  <a
+                    key={i}
+                    href={l.url || b.condoGuideUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bldg-listing-card"
+                    onClick={e => e.stopPropagation()}
+                  >
+                    <div className="bldg-listing-top">
+                      <span className="bldg-listing-unit">{l.unit}</span>
+                      <span className="bldg-listing-price">{l.price}</span>
+                    </div>
+                    <div className="bldg-listing-bottom">
+                      <span className="bldg-listing-details">{l.beds} bd · {l.baths} ba · {l.sqft.toLocaleString()} sqft</span>
+                      <span className="bldg-listing-arrow">→</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div className="bldg-no-listings">
+                No {filter.toLowerCase()} listings right now.
+                <a href={b.condoGuideUrl} target="_blank" rel="noopener noreferrer" className="bldg-no-listings-link">
+                  View building profile →
+                </a>
+              </div>
             )}
+
           </div>
         </div>
 

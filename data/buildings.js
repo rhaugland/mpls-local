@@ -15,9 +15,9 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/carlyle-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=carlyle',
     listings: [
-      { unit: '#3602', beds: 3, baths: 2, sqft: 2100, price: '$1,195,000', status: 'For Sale' },
-      { unit: '#2104', beds: 2, baths: 2, sqft: 1340, price: '$749,000',   status: 'For Sale' },
-      { unit: '#1208', beds: 1, baths: 1, sqft: 820,  price: '$3,400/mo',  status: 'For Rent' },
+      { unit: '#3602', beds: 3, baths: 2, sqft: 2100, price: '$1,195,000', status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=carlyle' },
+      { unit: '#2104', beds: 2, baths: 2, sqft: 1340, price: '$749,000',   status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=carlyle' },
+      { unit: '#1208', beds: 1, baths: 1, sqft: 820,  price: '$3,400/mo',  status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=carlyle' },
     ],
   },
   {
@@ -34,8 +34,8 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/flux-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=flux',
     listings: [
-      { unit: '#1504', beds: 2, baths: 2, sqft: 1180, price: '$529,000',  status: 'For Sale' },
-      { unit: '#812',  beds: 1, baths: 1, sqft: 710,  price: '$2,650/mo', status: 'For Rent' },
+      { unit: '#1504', beds: 2, baths: 2, sqft: 1180, price: '$529,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=flux' },
+      { unit: '#812',  beds: 1, baths: 1, sqft: 710,  price: '$2,650/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=flux' },
     ],
   },
   {
@@ -52,8 +52,8 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/7west-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=7-west',
     listings: [
-      { unit: '#605', beds: 2, baths: 2, sqft: 1050, price: '$389,000',  status: 'For Sale' },
-      { unit: '#301', beds: 1, baths: 1, sqft: 680,  price: '$2,200/mo', status: 'For Rent' },
+      { unit: '#605', beds: 2, baths: 2, sqft: 1050, price: '$389,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=7-west' },
+      { unit: '#301', beds: 1, baths: 1, sqft: 680,  price: '$2,200/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=7-west' },
     ],
   },
   {
@@ -70,8 +70,8 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/rail-northloop/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=rail',
     listings: [
-      { unit: '#502', beds: 2, baths: 2, sqft: 1420, price: '$699,000',  status: 'For Sale' },
-      { unit: '#304', beds: 1, baths: 1, sqft: 890,  price: '$3,100/mo', status: 'For Rent' },
+      { unit: '#502', beds: 2, baths: 2, sqft: 1420, price: '$699,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=rail' },
+      { unit: '#304', beds: 1, baths: 1, sqft: 890,  price: '$3,100/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=rail' },
     ],
   },
   {
@@ -88,9 +88,9 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/nlgreen-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=north-loop-green',
     listings: [
-      { unit: '#1801', beds: 3, baths: 2, sqft: 1890, price: '$985,000',  status: 'For Sale' },
-      { unit: '#1102', beds: 2, baths: 2, sqft: 1240, price: '$649,000',  status: 'For Sale' },
-      { unit: '#601',  beds: 1, baths: 1, sqft: 760,  price: '$3,200/mo', status: 'For Rent' },
+      { unit: '#1801', beds: 3, baths: 2, sqft: 1890, price: '$985,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=north-loop-green' },
+      { unit: '#1102', beds: 2, baths: 2, sqft: 1240, price: '$649,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=north-loop-green' },
+      { unit: '#601',  beds: 1, baths: 1, sqft: 760,  price: '$3,200/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=north-loop-green' },
     ],
   },
   {
@@ -107,8 +107,8 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/ironworks-nl/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=ironworks',
     listings: [
-      { unit: '#401', beds: 2, baths: 2, sqft: 1680, price: '$595,000',  status: 'For Sale' },
-      { unit: '#210', beds: 1, baths: 1, sqft: 980,  price: '$2,900/mo', status: 'For Rent' },
+      { unit: '#401', beds: 2, baths: 2, sqft: 1680, price: '$595,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=ironworks' },
+      { unit: '#210', beds: 1, baths: 1, sqft: 980,  price: '$2,900/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=ironworks' },
     ],
   },
   {
@@ -125,8 +125,8 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/stonebridge-mill/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=stonebridge-lofts',
     listings: [
-      { unit: '#312', beds: 2, baths: 1, sqft: 1520, price: '$479,000',  status: 'For Sale' },
-      { unit: '#108', beds: 1, baths: 1, sqft: 940,  price: '$2,500/mo', status: 'For Rent' },
+      { unit: '#312', beds: 2, baths: 1, sqft: 1520, price: '$479,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=stonebridge-lofts' },
+      { unit: '#108', beds: 1, baths: 1, sqft: 940,  price: '$2,500/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=stonebridge-lofts' },
     ],
   },
   {
@@ -143,9 +143,9 @@ export const BUILDINGS = [
     image: 'https://picsum.photos/seed/millcity-quarter/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=mill-city-quarter',
     listings: [
-      { unit: '#702', beds: 2, baths: 2, sqft: 1310, price: '$589,000',  status: 'For Sale' },
-      { unit: '#415', beds: 2, baths: 2, sqft: 1180, price: '$4,100/mo', status: 'For Rent' },
-      { unit: '#204', beds: 1, baths: 1, sqft: 780,  price: '$2,750/mo', status: 'For Rent' },
+      { unit: '#702', beds: 2, baths: 2, sqft: 1310, price: '$589,000',  status: 'For Sale', url: 'https://condoguide.drgmpls.com/Building?slug=mill-city-quarter' },
+      { unit: '#415', beds: 2, baths: 2, sqft: 1180, price: '$4,100/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=mill-city-quarter' },
+      { unit: '#204', beds: 1, baths: 1, sqft: 780,  price: '$2,750/mo', status: 'For Rent', url: 'https://condoguide.drgmpls.com/Building?slug=mill-city-quarter' },
     ],
   },
   {
