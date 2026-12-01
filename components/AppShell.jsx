@@ -170,6 +170,7 @@ export default function AppShell() {
   const [tab,         setTab]         = useState('home')
   const [showMessage,  setShowMessage]  = useState(false)
   const [showMessages, setShowMessages] = useState(false)
+  const [initialAgent, setInitialAgent] = useState(null)
   const [showAuth,     setShowAuth]     = useState(false)
 
   function handleContextChange(opt) {
@@ -245,14 +246,15 @@ export default function AppShell() {
       {showMessage && (
         <MessageModal
           onClose={() => setShowMessage(false)}
-          onSent={() => { setShowMessage(false); setShowMessages(true) }}
+          onSent={(agent) => { setInitialAgent(agent); setShowMessage(false); setShowMessages(true) }}
           onSignIn={() => { setShowMessage(false); setShowAuth(true) }}
         />
       )}
       {showMessages && (
         <MessagesPanel
-          onClose={() => setShowMessages(false)}
+          onClose={() => { setShowMessages(false); setInitialAgent(null) }}
           onNewMessage={() => { setShowMessages(false); setShowMessage(true) }}
+          initialAgent={initialAgent}
         />
       )}
       {showAuth && (

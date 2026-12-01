@@ -53,7 +53,7 @@ export default function MessageModal({ onClose, onSent, onSignIn }) {
           })
         }
       }
-      if (onSent) { onSent(); return }
+      if (onSent) { onSent(agent); return }
       setStatus('sent')
     } catch {
       setStatus('error')
