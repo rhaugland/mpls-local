@@ -1,6 +1,3 @@
-// Active neighborhoods — only include ones with real content on condoguide.drgmpls.com
-// Add East Town / Old Town here once their pages are live
-
 export const NEIGHBORHOODS = [
   {
     id: 'downtown',
@@ -52,5 +49,39 @@ export const NEIGHBORHOODS = [
       medianPsf: '$198',
     },
     condoGuideUrl: 'https://condoguide.drgmpls.com/Neighborhood?slug=mill-district',
+  },
+  {
+    id: 'east-town',
+    name: 'East Town',
+    slug: 'east-town',
+    tagline: "Minneapolis's fastest-growing riverfront district.",
+    description:
+      "East Town sits at the intersection of sports, culture, and urban living — anchored by US Bank Stadium, the Guthrie Theater, and direct light rail access. New residential towers are reshaping this stretch of the east riverfront.",
+    tags: ['Riverfront', 'Sports District', 'Light Rail', 'Modern', 'Active'],
+    coords: { lat: 44.9754, lng: -93.247 },
+    stats: {
+      walkScore: 85,
+      transitScore: 80,
+      buildings: 4,
+      medianPsf: '$210',
+    },
+    condoGuideUrl: 'https://condoguide.drgmpls.com/Neighborhood?slug=east-town',
+  },
+  {
+    id: 'old-town',
+    name: 'Old Town',
+    slug: 'old-town',
+    tagline: 'Established character, walkable city living.',
+    description:
+      "Old Town offers some of Minneapolis's most established residential buildings — quiet blocks near Loring Park, easy access to the Convention Center and Nicollet Mall, with the kind of neighborhood character that newer developments can't replicate.",
+    tags: ['Historic', 'Walkable', 'Quiet', 'Green Space', 'Character'],
+    coords: { lat: 44.9710, lng: -93.278 },
+    stats: {
+      walkScore: 86,
+      transitScore: 79,
+      buildings: 3,
+      medianPsf: '$182',
+    },
+    condoGuideUrl: 'https://condoguide.drgmpls.com/Neighborhood?slug=old-town',
   },
 ]

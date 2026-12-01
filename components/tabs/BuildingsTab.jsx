@@ -85,15 +85,14 @@ const TYPE_COLORS = {
   'Loft':      { bg: '#FFF7ED', color: '#C2410C' },
 }
 
-const STATUS_COLORS = {
-  'For Sale': { bg: '#EEF2FF', color: '#4F46E5' },
-  'For Rent': { bg: '#F0FDF4', color: '#16A34A' },
+function idxUrl(address) {
+  const q = encodeURIComponent(address + ', Minneapolis, MN')
+  return `https://www.drgmpls.com/idx/?search_location=${q}&search_type%5B0%5D=Residential&feed=rmlsmn&quicksearch=true&usersearch=1&refine=true`
 }
 
 function BuildingCard({ b }) {
   const [flipped, setFlipped] = useState(false)
   const typeStyle = TYPE_COLORS[b.type] || { bg: '#F3F4F6', color: '#374151' }
-  const listings = b.listings || []
 
   return (
     <div className={`bldg-flip-card${flipped ? ' flipped' : ''}`}>
@@ -110,18 +109,13 @@ function BuildingCard({ b }) {
                 >
                   {b.type}
                 </span>
-                {listings.length > 0 && (
-                  <span className="bldg-listing-count">{listings.length} available</span>
-                )}
               </div>
               <div className="flip-hint">Tap for listings</div>
             </div>
           )}
           <div className="building-card-body">
             <div className="building-card-top">
-              <div className="building-card-title-row">
-                <h3 className="building-name">{b.name}</h3>
-              </div>
+              <h3 className="building-name">{b.name}</h3>
               <p className="building-address">{b.address}</p>
             </div>
             <p className="building-highlight">{b.highlight}</p>
@@ -150,7 +144,7 @@ function BuildingCard({ b }) {
             <div className="bldg-back-header">
               <div>
                 <p className="bldg-back-name">{b.name}</p>
-                <p className="bldg-back-address">{b.address}</p>
+                <p className="bldg-back-address">Live MLS listings</p>
               </div>
               <button className="flip-close-btn" onClick={() => setFlipped(false)}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -158,47 +152,14 @@ function BuildingCard({ b }) {
                 </svg>
               </button>
             </div>
-
-            <p className="bldg-back-section-label">Available Units</p>
-
-            {listings.length > 0 ? (
-              <div className="bldg-listings">
-                {listings.map((l, i) => {
-                  const statusStyle = STATUS_COLORS[l.status] || { bg: '#F3F4F6', color: '#374151' }
-                  return (
-                    <div key={i} className="bldg-listing-row">
-                      <div className="bldg-listing-left">
-                        <span className="bldg-listing-unit">{l.unit}</span>
-                        <span className="bldg-listing-details">
-                          {l.beds}bd · {l.baths}ba · {l.sqft.toLocaleString()} sqft
-                        </span>
-                      </div>
-                      <div className="bldg-listing-right">
-                        <span className="bldg-listing-price">{l.price}</span>
-                        <span
-                          className="bldg-listing-status"
-                          style={{ background: statusStyle.bg, color: statusStyle.color }}
-                        >
-                          {l.status}
-                        </span>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <p className="bldg-no-listings">No active listings right now. Contact DRG for off-market opportunities.</p>
+            {flipped && (
+              <iframe
+                src={idxUrl(b.address)}
+                className="bldg-idx-frame"
+                title={`Listings at ${b.name}`}
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              />
             )}
-
-            <a
-              href={b.condoGuideUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="building-cta"
-              style={{ marginTop: 'auto' }}
-            >
-              View Full Building Profile →
-            </a>
           </div>
         </div>
 
