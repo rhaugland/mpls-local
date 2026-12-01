@@ -1596,9 +1596,9 @@ button { font-family: inherit; cursor: pointer; }
 .drg-auth-btn:active { background: rgba(255,255,255,0.25); }
 
 .drg-auth-btn.signed-in {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--navy);
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--white);
 }
 
 .drg-auth-initials {
