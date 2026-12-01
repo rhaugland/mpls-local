@@ -87,12 +87,14 @@ const TYPE_COLORS = {
 
 function BuildingCard({ b }) {
   const [flipped, setFlipped]   = useState(false)
+  const [backTab, setBackTab]   = useState('listings')
   const [filter, setFilter]     = useState('For Sale')
   const typeStyle = TYPE_COLORS[b.type] || { bg: '#F3F4F6', color: '#374151' }
   const listings  = b.listings || []
   const forSale   = listings.filter(l => l.status === 'For Sale')
   const forRent   = listings.filter(l => l.status === 'For Rent')
   const visible   = filter === 'For Sale' ? forSale : forRent
+  const details   = b.details || {}
 
   return (
     <div className={`bldg-flip-card${flipped ? ' flipped' : ''}`}>
@@ -153,57 +155,99 @@ function BuildingCard({ b }) {
               </button>
             </div>
 
-            <div className="bldg-filter-toggle">
-              {['For Sale', 'For Rent'].map(opt => (
+            {/* Top-level tab: Listings vs Details */}
+            <div className="bldg-back-tabs">
+              {['listings', 'details'].map(t => (
                 <button
-                  key={opt}
-                  className={`bldg-filter-btn${filter === opt ? ' active' : ''}`}
-                  onClick={e => { e.stopPropagation(); setFilter(opt) }}
+                  key={t}
+                  className={`bldg-back-tab${backTab === t ? ' active' : ''}`}
+                  onClick={e => { e.stopPropagation(); setBackTab(t) }}
                 >
-                  {opt}
-                  {opt === 'For Sale' && forSale.length > 0 && (
-                    <span className="bldg-filter-count">{forSale.length}</span>
-                  )}
-                  {opt === 'For Rent' && forRent.length > 0 && (
-                    <span className="bldg-filter-count">{forRent.length}</span>
-                  )}
+                  {t === 'listings' ? 'Listings' : 'Details'}
                 </button>
               ))}
             </div>
 
-            {visible.length > 0 ? (
-              <div className="bldg-listings">
-                {visible.map((l, i) => (
-                  <a
-                    key={i}
-                    href={l.url || b.condoGuideUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bldg-listing-card"
-                    onClick={e => e.stopPropagation()}
-                  >
-                    {l.image && (
-                      <div className="bldg-listing-img" style={{ backgroundImage: `url(${l.image})` }} />
-                    )}
-                    <div className="bldg-listing-info">
-                      <div className="bldg-listing-top">
-                        <span className="bldg-listing-unit">{l.unit}</span>
-                        <span className="bldg-listing-price">{l.price}</span>
-                      </div>
-                      <div className="bldg-listing-bottom">
-                        <span className="bldg-listing-details">{l.beds} bd · {l.baths} ba · {l.sqft.toLocaleString()} sqft</span>
-                        <span className="bldg-listing-arrow">→</span>
-                      </div>
-                    </div>
-                  </a>
-                ))}
-              </div>
+            {backTab === 'listings' ? (
+              <>
+                <div className="bldg-filter-toggle">
+                  {['For Sale', 'For Rent'].map(opt => (
+                    <button
+                      key={opt}
+                      className={`bldg-filter-btn${filter === opt ? ' active' : ''}`}
+                      onClick={e => { e.stopPropagation(); setFilter(opt) }}
+                    >
+                      {opt}
+                      {opt === 'For Sale' && forSale.length > 0 && <span className="bldg-filter-count">{forSale.length}</span>}
+                      {opt === 'For Rent' && forRent.length > 0 && <span className="bldg-filter-count">{forRent.length}</span>}
+                    </button>
+                  ))}
+                </div>
+                {visible.length > 0 ? (
+                  <div className="bldg-listings">
+                    {visible.map((l, i) => (
+                      <a
+                        key={i}
+                        href={l.url || b.condoGuideUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bldg-listing-card"
+                        onClick={e => e.stopPropagation()}
+                      >
+                        {l.image && <div className="bldg-listing-img" style={{ backgroundImage: `url(${l.image})` }} />}
+                        <div className="bldg-listing-info">
+                          <div className="bldg-listing-top">
+                            <span className="bldg-listing-unit">{l.unit}</span>
+                            <span className="bldg-listing-price">{l.price}</span>
+                          </div>
+                          <div className="bldg-listing-bottom">
+                            <span className="bldg-listing-details">{l.beds} bd · {l.baths} ba · {l.sqft.toLocaleString()} sqft</span>
+                            <span className="bldg-listing-arrow">→</span>
+                          </div>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bldg-no-listings">
+                    No {filter.toLowerCase()} listings right now.
+                    <a href={b.condoGuideUrl} target="_blank" rel="noopener noreferrer" className="bldg-no-listings-link">
+                      View building profile →
+                    </a>
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="bldg-no-listings">
-                No {filter.toLowerCase()} listings right now.
-                <a href={b.condoGuideUrl} target="_blank" rel="noopener noreferrer" className="bldg-no-listings-link">
-                  View building profile →
-                </a>
+              <div className="bldg-details">
+                {details.amenities?.length > 0 && (
+                  <div className="bldg-detail-section">
+                    <p className="bldg-detail-label">Amenities</p>
+                    <div className="bldg-amenities-grid">
+                      {details.amenities.map(a => (
+                        <span key={a} className="bldg-amenity-tag">{a}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {details.hoa && (
+                  <div className="bldg-detail-section">
+                    <p className="bldg-detail-label">HOA</p>
+                    <p className="bldg-detail-value">{details.hoa.fee}</p>
+                    <p className="bldg-detail-sub">Includes: {details.hoa.includes.join(', ')}</p>
+                  </div>
+                )}
+                {details.pets && (
+                  <div className="bldg-detail-section">
+                    <p className="bldg-detail-label">Pets</p>
+                    <p className="bldg-detail-value">{details.pets}</p>
+                  </div>
+                )}
+                {details.parking && (
+                  <div className="bldg-detail-section">
+                    <p className="bldg-detail-label">Parking</p>
+                    <p className="bldg-detail-value">{details.parking}</p>
+                  </div>
+                )}
               </div>
             )}
 

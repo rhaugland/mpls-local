@@ -18,6 +18,12 @@ export const BUILDINGS = [
     tags: ['Concierge', 'Pool', 'Valet Parking'],
     image: 'https://picsum.photos/seed/carlyle-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=carlyle',
+    details: {
+      amenities: ['24hr Concierge', 'Rooftop Pool', 'Fitness Center', 'Valet Parking', 'Club Room', 'Dog Run'],
+      hoa: { fee: '$650–$1,200/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas', 'Cable'] },
+      pets: 'Dogs & cats allowed, 2 pet max, 80lb limit',
+      parking: 'Valet or self-park, $175–$225/mo',
+    },
     listings: [
       { unit: '#3602', beds: 3, baths: 2, sqft: 2100, price: '$1,195,000', status: 'For Sale', image: 'https://picsum.photos/seed/carlyle-3602/120/120', url: idxUrl('100 3rd Ave S') },
       { unit: '#2104', beds: 2, baths: 2, sqft: 1340, price: '$749,000',   status: 'For Sale', image: 'https://picsum.photos/seed/carlyle-2104/120/120', url: idxUrl('100 3rd Ave S') },
@@ -37,6 +43,12 @@ export const BUILDINGS = [
     tags: ['Rooftop Deck', 'Dog-Friendly', 'EV Charging'],
     image: 'https://picsum.photos/seed/flux-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=flux',
+    details: {
+      amenities: ['Rooftop Terrace', 'Fitness Center', 'Dog Wash', 'EV Charging', 'Bike Storage', 'Package Lockers'],
+      hoa: { fee: '$400–$700/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas'] },
+      pets: 'Dogs & cats allowed, 2 pet max, 100lb limit',
+      parking: 'Attached garage, $150/mo',
+    },
     listings: [
       { unit: '#1504', beds: 2, baths: 2, sqft: 1180, price: '$529,000',  status: 'For Sale', image: 'https://picsum.photos/seed/flux-1504/120/120', url: idxUrl('315 4th Ave S') },
       { unit: '#812',  beds: 1, baths: 1, sqft: 710,  price: '$2,650/mo', status: 'For Rent', image: 'https://picsum.photos/seed/flux-812/120/120',  url: idxUrl('315 4th Ave S') },
@@ -55,6 +67,12 @@ export const BUILDINGS = [
     tags: ['Skyway Access', 'Pet-Friendly', 'Bike Storage'],
     image: 'https://picsum.photos/seed/7west-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=7-west',
+    details: {
+      amenities: ['Skyway Access', 'Fitness Center', 'Rooftop Deck', 'Bike Storage', 'Storage Units'],
+      hoa: { fee: '$350–$600/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas'] },
+      pets: 'Dogs & cats allowed, 1 pet max, 50lb limit',
+      parking: 'Attached ramp, $125/mo',
+    },
     listings: [
       { unit: '#605', beds: 2, baths: 2, sqft: 1050, price: '$389,000',  status: 'For Sale', image: 'https://picsum.photos/seed/7west-605/120/120', url: idxUrl('7 W 15th St') },
       { unit: '#301', beds: 1, baths: 1, sqft: 680,  price: '$2,200/mo', status: 'For Rent', image: 'https://picsum.photos/seed/7west-301/120/120', url: idxUrl('7 W 15th St') },
@@ -73,6 +91,12 @@ export const BUILDINGS = [
     tags: ['Boutique', 'Exposed Brick', 'Target Field Views'],
     image: 'https://picsum.photos/seed/rail-northloop/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=rail',
+    details: {
+      amenities: ['Rooftop Deck', 'Fitness Center', 'Concierge', 'Private Balconies', 'Bike Storage'],
+      hoa: { fee: '$500–$850/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas', 'Heat'] },
+      pets: 'Dogs & cats allowed, 2 pet max, no weight limit',
+      parking: 'Deeded parking available, $200/mo',
+    },
     listings: [
       { unit: '#502', beds: 2, baths: 2, sqft: 1420, price: '$699,000',  status: 'For Sale', image: 'https://picsum.photos/seed/rail-502/120/120', url: idxUrl('411 Washington Ave N') },
       { unit: '#304', beds: 1, baths: 1, sqft: 890,  price: '$3,100/mo', status: 'For Rent', image: 'https://picsum.photos/seed/rail-304/120/120', url: idxUrl('411 Washington Ave N') },
@@ -91,6 +115,12 @@ export const BUILDINGS = [
     tags: ['Rooftop Pool', 'Concierge', 'LEED Certified'],
     image: 'https://picsum.photos/seed/nlgreen-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=north-loop-green',
+    details: {
+      amenities: ['Rooftop Pool', '24hr Concierge', 'Fitness Center', 'Co-Working Lounge', 'Dog Run', 'EV Charging'],
+      hoa: { fee: '$550–$950/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas'] },
+      pets: 'Dogs & cats allowed, 2 pet max, 75lb limit',
+      parking: 'Underground heated garage, $175/mo',
+    },
     listings: [
       { unit: '#1801', beds: 3, baths: 2, sqft: 1890, price: '$985,000',  status: 'For Sale', image: 'https://picsum.photos/seed/nlg-1801/120/120', url: idxUrl('345 N 1st St') },
       { unit: '#1102', beds: 2, baths: 2, sqft: 1240, price: '$649,000',  status: 'For Sale', image: 'https://picsum.photos/seed/nlg-1102/120/120', url: idxUrl('345 N 1st St') },
@@ -110,6 +140,12 @@ export const BUILDINGS = [
     tags: ['Original Loft', 'High Ceilings', 'Private Balconies'],
     image: 'https://picsum.photos/seed/ironworks-nl/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=ironworks',
+    details: {
+      amenities: ['Private Balconies', 'High Ceilings', 'Bike Storage', 'Storage Units', 'Secure Entry'],
+      hoa: { fee: '$450–$750/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas', 'Heat'] },
+      pets: 'Dogs & cats allowed, no weight limit',
+      parking: 'Deeded spot included with select units, $160/mo',
+    },
     listings: [
       { unit: '#401', beds: 2, baths: 2, sqft: 1680, price: '$595,000',  status: 'For Sale', image: 'https://picsum.photos/seed/iron-401/120/120', url: idxUrl('101 2nd St N') },
       { unit: '#210', beds: 1, baths: 1, sqft: 980,  price: '$2,900/mo', status: 'For Rent', image: 'https://picsum.photos/seed/iron-210/120/120', url: idxUrl('101 2nd St N') },
@@ -128,6 +164,12 @@ export const BUILDINGS = [
     tags: ['Exposed Brick', 'High Ceilings', 'Riverfront'],
     image: 'https://picsum.photos/seed/stonebridge-mill/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=stonebridge-lofts',
+    details: {
+      amenities: ['Riverfront Access', 'Rooftop Deck', 'Fitness Center', 'Bike Storage', 'Storage Units'],
+      hoa: { fee: '$400–$700/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas', 'Heat'] },
+      pets: 'Dogs & cats allowed, 2 pet max, 60lb limit',
+      parking: 'Attached ramp, $140/mo',
+    },
     listings: [
       { unit: '#312', beds: 2, baths: 1, sqft: 1520, price: '$479,000',  status: 'For Sale', image: 'https://picsum.photos/seed/stone-312/120/120', url: idxUrl('222 2nd St S') },
       { unit: '#108', beds: 1, baths: 1, sqft: 940,  price: '$2,500/mo', status: 'For Rent', image: 'https://picsum.photos/seed/stone-108/120/120', url: idxUrl('222 2nd St S') },
@@ -146,6 +188,12 @@ export const BUILDINGS = [
     tags: ['Museum District', 'Rooftop Terrace', 'River Views'],
     image: 'https://picsum.photos/seed/millcity-quarter/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=mill-city-quarter',
+    details: {
+      amenities: ['Rooftop Terrace', 'Fitness Center', 'River Views', 'Concierge', 'Bike Storage', 'Package Lockers'],
+      hoa: { fee: '$500–$900/mo', includes: ['Water', 'Trash', 'Building Insurance', 'Common Areas'] },
+      pets: 'Dogs & cats allowed, 2 pet max, 80lb limit',
+      parking: 'Underground heated garage, $165/mo',
+    },
     listings: [
       { unit: '#702', beds: 2, baths: 2, sqft: 1310, price: '$589,000',  status: 'For Sale', image: 'https://picsum.photos/seed/mcq-702/120/120', url: idxUrl('428 2nd St S') },
       { unit: '#415', beds: 2, baths: 2, sqft: 1180, price: '$4,100/mo', status: 'For Rent', image: 'https://picsum.photos/seed/mcq-415/120/120', url: idxUrl('428 2nd St S') },
