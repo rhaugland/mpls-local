@@ -12,7 +12,7 @@ const AGENTS = [
   { id: 'jessica', name: 'Jessica L.' },
 ]
 
-export default function MessageModal({ onClose }) {
+export default function MessageModal({ onClose, onSent }) {
   const { user, profile } = useAuth()
   const [agent,   setAgent]   = useState('team')
   const [name,    setName]    = useState('')
@@ -39,11 +39,13 @@ export default function MessageModal({ onClose }) {
       if (!res.ok) throw new Error()
       if (user) {
         await supabase.from('messages').insert({
-          user_id: user.id,
-          content: message,
+          user_id:   user.id,
+          content:   message,
+          direction: 'outbound',
           agent,
         })
       }
+      if (onSent) { onSent(); return }
       setStatus('sent')
     } catch {
       setStatus('error')

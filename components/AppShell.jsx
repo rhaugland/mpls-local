@@ -10,6 +10,7 @@ import VibeTab from '@/components/tabs/VibeTab'
 import BuyLeaseTab from '@/components/tabs/BuyLeaseTab'
 import TeamTab from '@/components/tabs/TeamTab'
 import MessageModal from '@/components/MessageModal'
+import MessagesPanel from '@/components/MessagesPanel'
 import AuthModal from '@/components/AuthModal'
 import ProfilePanel from '@/components/ProfilePanel'
 
@@ -167,8 +168,9 @@ export default function AppShell() {
   const { user, profile } = useAuth()
   const [context,     setContext]     = useState({ type: 'drg', id: 'drg', label: 'DRG' })
   const [tab,         setTab]         = useState('home')
-  const [showMessage, setShowMessage] = useState(false)
-  const [showAuth,    setShowAuth]    = useState(false)
+  const [showMessage,  setShowMessage]  = useState(false)
+  const [showMessages, setShowMessages] = useState(false)
+  const [showAuth,     setShowAuth]     = useState(false)
 
   function handleContextChange(opt) {
     setContext(opt)
@@ -240,11 +242,25 @@ export default function AppShell() {
         ))}
       </nav>
 
-      {showMessage && <MessageModal onClose={() => setShowMessage(false)} />}
+      {showMessage && (
+        <MessageModal
+          onClose={() => setShowMessage(false)}
+          onSent={() => { setShowMessage(false); setShowMessages(true) }}
+        />
+      )}
+      {showMessages && (
+        <MessagesPanel
+          onClose={() => setShowMessages(false)}
+          onNewMessage={() => { setShowMessages(false); setShowMessage(true) }}
+        />
+      )}
       {showAuth && (
         user
-          ? <ProfilePanel onClose={() => setShowAuth(false)} />
-          : <AuthModal    onClose={() => setShowAuth(false)} />
+          ? <ProfilePanel
+              onClose={() => setShowAuth(false)}
+              onOpenMessages={() => { setShowAuth(false); setShowMessages(true) }}
+            />
+          : <AuthModal onClose={() => setShowAuth(false)} />
       )}
 
     </div>

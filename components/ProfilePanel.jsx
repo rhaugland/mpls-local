@@ -8,7 +8,7 @@ function fmt(n) {
   return n?.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) ?? '$0'
 }
 
-export default function ProfilePanel({ onClose }) {
+export default function ProfilePanel({ onClose, onOpenMessages }) {
   const { user, profile, updateProfile, signOut } = useAuth()
 
   const [firstName, setFirstName] = useState(profile?.first_name || '')
@@ -107,14 +107,14 @@ export default function ProfilePanel({ onClose }) {
         )}
 
         {/* Messages */}
-        {messages.length > 0 && (
-          <div className="profile-section">
-            <p className="profile-section-title">Your messages</p>
+        <div className="profile-section">
+          <p className="profile-section-title">Messages</p>
+          {messages.length > 0 ? (
             <div className="profile-messages">
-              {messages.map(m => (
+              {messages.slice(0, 2).map(m => (
                 <div key={m.id} className="profile-message-row">
                   <p className="profile-message-text">
-                    {m.content.length > 100 ? m.content.slice(0, 100) + '…' : m.content}
+                    {m.content.length > 80 ? m.content.slice(0, 80) + '…' : m.content}
                   </p>
                   <p className="profile-message-date">
                     {new Date(m.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -122,8 +122,15 @@ export default function ProfilePanel({ onClose }) {
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          ) : (
+            <p className="profile-no-messages">No messages yet.</p>
+          )}
+          {onOpenMessages && (
+            <button className="profile-messages-btn" onClick={onOpenMessages}>
+              {messages.length > 0 ? 'Open conversation' : 'Start a conversation'}
+            </button>
+          )}
+        </div>
 
         <button className="profile-signout-btn" onClick={handleSignOut}>Sign out</button>
       </div>
