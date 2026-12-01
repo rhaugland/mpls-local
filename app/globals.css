@@ -1962,6 +1962,115 @@ button { font-family: inherit; cursor: pointer; }
 
 .buylease-cta:hover { opacity: 0.85; }
 
+/* ─── Minnesota Tab ─────────────────────────── */
+
+.mn-tab {
+  padding-bottom: 32px;
+}
+
+.mn-intro {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  padding: 0 20px 16px;
+}
+
+.mn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 0;
+}
+
+.mn-card {
+  display: flex;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.15s;
+}
+
+.mn-card.expanded {
+  box-shadow: 0 4px 16px rgba(12,27,46,0.12);
+}
+
+.mn-card-accent {
+  width: 5px;
+  flex-shrink: 0;
+}
+
+.mn-card-body {
+  flex: 1;
+  padding: 14px 14px 14px 12px;
+}
+
+.mn-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mn-card-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+.mn-card-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.mn-card-chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+  margin-top: 2px;
+}
+
+.mn-card-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-top: 10px;
+}
+
+.mn-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.mn-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+
+/* Minnesota eh dropdown item */
+.ctx-dd-item.mn-item {
+  color: var(--navy);
+  font-style: italic;
+}
+
+.ctx-dd-item.mn-item.active {
+  color: var(--orange);
+}
+
 /* ─── Team Tab ──────────────────────────────── */
 
 .team-tab {

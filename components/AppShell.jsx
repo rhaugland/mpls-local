@@ -9,6 +9,7 @@ import BuildingsTab from '@/components/tabs/BuildingsTab'
 import VibeTab from '@/components/tabs/VibeTab'
 import BuyLeaseTab from '@/components/tabs/BuyLeaseTab'
 import TeamTab from '@/components/tabs/TeamTab'
+import MNTab from '@/components/tabs/MNTab'
 import MessageModal from '@/components/MessageModal'
 import MessagesPanel from '@/components/MessagesPanel'
 import AuthModal from '@/components/AuthModal'
@@ -70,6 +71,16 @@ function IconTeam({ active }) {
   )
 }
 
+function IconMN({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <path d="M4 5h4l1-2 2 3 1-1.5L14 7h4l-1 5 1 1-3 4H9L6 13l1-1-3-7Z"
+        stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"
+        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.15 : 0} />
+    </svg>
+  )
+}
+
 // ── Context Dropdown ──────────────────────────────────────────────
 
 function ContextDropdown({ context, onChange }) {
@@ -113,6 +124,12 @@ function ContextDropdown({ context, onChange }) {
             onClick={() => { onChange({ type: 'drg', id: 'drg', label: 'DRG' }); setOpen(false) }}
           >
             DRG
+          </button>
+          <button
+            className={`ctx-dd-item mn-item${context.type === 'mn' ? ' active' : ''}`}
+            onClick={() => { onChange({ type: 'mn', id: 'mn', label: 'Minnesota eh' }); setOpen(false) }}
+          >
+            Minnesota eh
           </button>
           {NEIGHBORHOODS.map(n => {
             const opt = { type: 'neighborhood', id: n.id, label: n.name, nbhd: n }
@@ -162,6 +179,10 @@ const NBHD_TABS = [
   { id: 'buildings', label: 'Buildings', Icon: IconBuildings },
 ]
 
+const MN_TABS = [
+  { id: 'mn', label: 'Minnesota', Icon: IconMN },
+]
+
 // ── AppShell ──────────────────────────────────────────────────────
 
 export default function AppShell() {
@@ -178,7 +199,7 @@ export default function AppShell() {
     setTab('home')
   }
 
-  const tabs   = context.type === 'drg' ? DRG_TABS : NBHD_TABS
+  const tabs   = context.type === 'drg' ? DRG_TABS : context.type === 'mn' ? MN_TABS : NBHD_TABS
   const nbhd   = context.type === 'neighborhood' ? context.nbhd   : null
   const intent = context.type === 'neighborhood' ? context.intent : null
 
@@ -228,6 +249,7 @@ export default function AppShell() {
         {context.type === 'neighborhood' && tab === 'home'      && <VibeTab nbhd={nbhd} />}
         {context.type === 'neighborhood' && tab === 'nearby'    && <AroundTab nbhd={nbhd} />}
         {context.type === 'neighborhood' && tab === 'buildings' && <BuildingsTab nbhd={nbhd} intent={intent} />}
+        {context.type === 'mn' && <MNTab />}
       </main>
 
       <nav className="bottom-nav">
