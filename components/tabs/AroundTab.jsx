@@ -34,55 +34,66 @@ function ScoreBar({ value, max = 100 }) {
 }
 
 function NeighborhoodScorePanel({ nbhd }) {
+  const [open, setOpen] = useState(false)
   return (
     <div className="nbhd-score-panel">
-      <div className="nbhd-score-panel-top">
+      <button className="nbhd-score-panel-toggle" onClick={() => setOpen(o => !o)}>
         <div>
           <p className="nbhd-score-panel-name">{nbhd.name}</p>
           <p className="nbhd-score-panel-tagline">{nbhd.tagline}</p>
         </div>
-        <a
-          href={nbhd.condoGuideUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="nbhd-score-panel-link"
+        <svg
+          width="14" height="14" viewBox="0 0 14 14" fill="none"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0, color: 'var(--text-muted)' }}
         >
-          View Guide →
-        </a>
-      </div>
-      <p className="nbhd-score-panel-desc">{nbhd.description}</p>
-      <div className="nbhd-score-panel-scores">
-        <div className="scores-metric">
-          <div className="scores-metric-header">
-            <span className="scores-metric-label">Walk Score</span>
-            <span className="scores-metric-num">{nbhd.stats.walkScore}</span>
+          <path d="M2 5L7 9L12 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      {open && (
+        <>
+          <p className="nbhd-score-panel-desc">{nbhd.description}</p>
+          <div className="nbhd-score-panel-scores">
+            <div className="scores-metric">
+              <div className="scores-metric-header">
+                <span className="scores-metric-label">Walk Score</span>
+                <span className="scores-metric-num">{nbhd.stats.walkScore}</span>
+              </div>
+              <ScoreBar value={nbhd.stats.walkScore} />
+            </div>
+            <div className="scores-metric">
+              <div className="scores-metric-header">
+                <span className="scores-metric-label">Transit Score</span>
+                <span className="scores-metric-num">{nbhd.stats.transitScore}</span>
+              </div>
+              <ScoreBar value={nbhd.stats.transitScore} />
+            </div>
           </div>
-          <ScoreBar value={nbhd.stats.walkScore} />
-        </div>
-        <div className="scores-metric">
-          <div className="scores-metric-header">
-            <span className="scores-metric-label">Transit Score</span>
-            <span className="scores-metric-num">{nbhd.stats.transitScore}</span>
+          <div className="nbhd-score-panel-facts">
+            <div className="scores-fact">
+              <span className="scores-fact-num">{nbhd.stats.buildings}</span>
+              <span className="scores-fact-label">Buildings</span>
+            </div>
+            <div className="scores-fact-divider" />
+            <div className="scores-fact">
+              <span className="scores-fact-num">{nbhd.stats.medianPsf}</span>
+              <span className="scores-fact-label">Median / Sq Ft</span>
+            </div>
           </div>
-          <ScoreBar value={nbhd.stats.transitScore} />
-        </div>
-      </div>
-      <div className="nbhd-score-panel-facts">
-        <div className="scores-fact">
-          <span className="scores-fact-num">{nbhd.stats.buildings}</span>
-          <span className="scores-fact-label">Buildings</span>
-        </div>
-        <div className="scores-fact-divider" />
-        <div className="scores-fact">
-          <span className="scores-fact-num">{nbhd.stats.medianPsf}</span>
-          <span className="scores-fact-label">Median / Sq Ft</span>
-        </div>
-      </div>
-      <div className="scores-tags">
-        {nbhd.tags.map(tag => (
-          <span key={tag} className="nbhd-tag">{tag}</span>
-        ))}
-      </div>
+          <div className="scores-tags">
+            {nbhd.tags.map(tag => (
+              <span key={tag} className="nbhd-tag">{tag}</span>
+            ))}
+          </div>
+          <a
+            href={nbhd.condoGuideUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nbhd-score-panel-link"
+          >
+            View Full Neighborhood Guide →
+          </a>
+        </>
+      )}
     </div>
   )
 }
@@ -227,7 +238,7 @@ function PlaceCard({ place }) {
                   <rect x="1" y="1" width="7" height="6" rx="1" stroke="currentColor" strokeWidth="1.2"/>
                   <path d="M3 10L5 8H8C9.1 8 10 7.1 10 6V3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
                 </svg>
-                DRG Says
+                {agent.name} says
               </p>
               <p className="drg-says-text">"{commentText}"</p>
               <div className="drg-agent">
@@ -282,7 +293,7 @@ export default function AroundTab() {
       </div>
 
       <div className="around-score-wrap">
-        <NeighborhoodScorePanel nbhd={nbhd} />
+        <NeighborhoodScorePanel key={nbhd.id} nbhd={nbhd} />
       </div>
 
       <div className="cat-strip-wrap">
