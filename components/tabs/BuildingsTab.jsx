@@ -182,10 +182,9 @@ function BuildingCard({ b }) {
                     className="bldg-listing-card"
                     onClick={e => e.stopPropagation()}
                   >
-                    <div
-                      className="bldg-listing-img"
-                      style={l.image ? { backgroundImage: `url(${l.image})` } : {}}
-                    />
+                    {l.image && (
+                      <div className="bldg-listing-img" style={{ backgroundImage: `url(${l.image})` }} />
+                    )}
                     <div className="bldg-listing-info">
                       <div className="bldg-listing-top">
                         <span className="bldg-listing-unit">{l.unit}</span>

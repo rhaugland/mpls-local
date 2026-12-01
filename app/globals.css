@@ -1229,7 +1229,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .bldg-flip-card {
   perspective: 1200px;
-  height: 410px;
+  height: 440px;
 }
 
 .bldg-flip-inner {
@@ -1386,9 +1386,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 .bldg-listing-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
   background: var(--beige);
   border-radius: 10px;
   overflow: hidden;
@@ -1403,18 +1401,15 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 .bldg-listing-img {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100px;
   background-size: cover;
   background-position: center;
   background-color: var(--border);
 }
 
 .bldg-listing-info {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 10px 10px 0;
+  padding: 10px 12px;
 }
 
 .bldg-listing-top {
