@@ -1,20 +1,31 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { supabase } from '@/lib/supabase'
 import { DRG_AGENTS } from '@/data/drgComments'
 
-const AGENT_BIOS = {
-  ryan:    "Ryan specializes in luxury downtown condos and high-rise living. 12+ years in Minneapolis real estate with a focus on investment and lifestyle buyers.",
-  sarah:   "Sarah's expertise in buyer representation makes the process seamless from first showing to closing day. She's closed 200+ downtown transactions.",
-  mike:    "Mike knows every block of the North Loop and Mill District. If a neighborhood has character, he can tell you exactly why — and what it's worth.",
-  jessica: "Jessica leads the DRG listings team. Her market knowledge and staging expertise consistently deliver above-ask results for sellers.",
-}
-
-const AGENT_FACTS = {
-  ryan:    ['Vikings fan', 'Home cook', 'Cold plunge devotee', 'Coffee snob'],
-  sarah:   ['Dog mom × 2', 'Avid hiker', 'Brunch regular', 'True crime podcast fan'],
-  mike:    ['Craft beer nerd', 'Cyclists', 'Farmers market every Saturday', 'Wolves fan'],
-  jessica: ['Wine collector', 'Interior design obsessed', 'Marathon runner', 'Early riser'],
+const AVATAR_COLORS = {
+  ryan: '#0C1B2E', sarah: '#E5512A', mike: '#059669', jessica: '#7C3AED',
 }
 
 export default function TeamTab() {
+  const [members, setMembers] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    supabase.from('team_members').select('*').order('sort_order')
+      .then(({ data }) => {
+        setMembers(data?.length ? data : null)
+        setLoading(false)
+      })
+  }, [])
+
+  // Fall back to static data if Supabase isn't set up yet
+  const displayMembers = members || Object.entries(DRG_AGENTS).map(([key, a]) => ({
+    agent_key: key, name: a.name, title: a.title,
+    bio: '', fun_facts: [],
+  }))
+
   return (
     <div className="team-tab">
 
@@ -27,25 +38,37 @@ export default function TeamTab() {
         Meet the Downtown Resource Group agents who live and breathe Minneapolis real estate.
       </p>
 
-      <div className="team-grid">
-        {Object.entries(DRG_AGENTS).map(([key, agent]) => (
-          <div key={key} className="team-agent-card">
-            <div className="team-agent-avatar" style={{ background: agent.color }}>
-              {agent.initials}
-            </div>
-            <div className="team-agent-info">
-              <span className="team-agent-name">{agent.name}</span>
-              <span className="team-agent-title">{agent.title}</span>
-              <p className="team-agent-bio">{AGENT_BIOS[key]}</p>
-              <div className="team-agent-facts">
-                {AGENT_FACTS[key]?.map(fact => (
-                  <span key={fact} className="team-fact-pill">{fact}</span>
-                ))}
+      {loading ? (
+        <p style={{ padding: '24px', color: 'var(--text-muted)', fontSize: 14 }}>Loading team…</p>
+      ) : (
+        <div className="team-grid">
+          {displayMembers.map(m => {
+            const facts = Array.isArray(m.fun_facts) ? m.fun_facts : []
+            const color = AVATAR_COLORS[m.agent_key] || '#0C1B2E'
+            const initials = m.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
+
+            return (
+              <div key={m.id || m.agent_key} className="team-agent-card">
+                <div className="team-agent-avatar" style={{ background: color }}>
+                  {initials}
+                </div>
+                <div className="team-agent-info">
+                  <span className="team-agent-name">{m.name}</span>
+                  <span className="team-agent-title">{m.title}</span>
+                  {m.bio && <p className="team-agent-bio">{m.bio}</p>}
+                  {facts.length > 0 && (
+                    <div className="team-agent-facts">
+                      {facts.map(f => (
+                        <span key={f} className="team-fact-pill">{f}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            )
+          })}
+        </div>
+      )}
 
     </div>
   )
