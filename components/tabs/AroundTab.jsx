@@ -34,7 +34,7 @@ function ScoreBar({ value, max = 100 }) {
 }
 
 function NeighborhoodScorePanel({ nbhd }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   return (
     <div className="nbhd-score-panel">
       <button className="nbhd-score-panel-toggle" onClick={() => setOpen(o => !o)}>
