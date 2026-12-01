@@ -10,7 +10,7 @@ const PLACES = [
     name: 'Boundary Waters',
     location: 'Ely, MN',
     desc: 'Over a million acres of pristine wilderness with 1,200 miles of canoe routes. Some of the darkest skies in the lower 48.',
-    photoQuery: 'boundary waters canoe wilderness Minnesota lake',
+    wikiTitle: 'Boundary_Waters_Canoe_Area_Wilderness',
     lat: 47.9992, lng: -91.5667,
   },
   {
@@ -19,7 +19,7 @@ const PLACES = [
     name: 'Duluth & Canal Park',
     location: 'Duluth, MN',
     desc: 'The Aerial Lift Bridge, Lake Superior shoreline, craft breweries, and the North Shore all within reach.',
-    photoQuery: 'Duluth Minnesota aerial lift bridge Lake Superior harbor',
+    wikiTitle: 'Duluth,_Minnesota',
     lat: 46.7867, lng: -92.1005,
   },
   {
@@ -28,7 +28,7 @@ const PLACES = [
     name: 'North Shore Drive',
     location: 'Hwy 61 · Two Harbors to Grand Portage',
     desc: 'The most scenic road trip in the Midwest. Waterfalls, birch forests, and rocky shoreline — best in September.',
-    photoQuery: 'Lake Superior rocky shoreline Minnesota North Shore fall',
+    wikiTitle: 'North_Shore_Scenic_Drive',
     lat: 47.0247, lng: -91.6734,
   },
   {
@@ -37,7 +37,7 @@ const PLACES = [
     name: 'Lutsen Mountains',
     location: 'Cook County, MN',
     desc: "The Midwest's best ski resort. 95 runs across four mountains with views of Lake Superior that'll make you forget you're not in Colorado.",
-    photoQuery: 'ski resort slopes snow skiing winter mountain',
+    wikiTitle: 'Lutsen_Mountains',
     lat: 47.6553, lng: -90.6948,
   },
   {
@@ -46,7 +46,7 @@ const PLACES = [
     name: 'Itasca State Park',
     location: 'Park Rapids, MN',
     desc: "Step across the Mississippi River where it begins as a 20-foot stream. Minnesota's oldest state park with 32,000 acres of old-growth forest.",
-    photoQuery: 'Minnesota state park old growth pine forest river headwaters',
+    wikiTitle: 'Itasca_State_Park',
     lat: 47.1958, lng: -95.1858,
   },
   {
@@ -55,7 +55,7 @@ const PLACES = [
     name: 'Minnehaha Falls',
     location: 'Minneapolis, MN',
     desc: 'A 53-foot waterfall right inside city limits. Free to visit, and in winter it freezes into a stunning ice curtain.',
-    photoQuery: 'Minnehaha Falls Minneapolis waterfall park',
+    wikiTitle: 'Minnehaha_Falls',
     lat: 44.9152, lng: -93.2111,
   },
   {
@@ -64,7 +64,7 @@ const PLACES = [
     name: 'Stillwater',
     location: 'St. Croix River, MN',
     desc: "Minnesota's most charming small city. Historic main street, antique shops, river views, and a lift bridge. Perfect day trip from Minneapolis.",
-    photoQuery: 'Stillwater Minnesota St Croix river historic downtown',
+    wikiTitle: 'Stillwater,_Minnesota',
     lat: 45.0566, lng: -92.8064,
   },
 
@@ -75,7 +75,7 @@ const PLACES = [
     name: "Matt's Bar",
     location: 'South Minneapolis, MN',
     desc: "Home of the original Juicy Lucy — cheese stuffed inside the patty since the 1950s. Order it, let it cool, then take the first bite carefully.",
-    photoQuery: 'juicy lucy cheeseburger stuffed cheese patty',
+    wikiTitle: 'Jucy_Lucy',
     lat: 44.9178, lng: -93.2983,
   },
   {
@@ -84,7 +84,7 @@ const PLACES = [
     name: 'Surly Brewing',
     location: 'Minneapolis, MN',
     desc: "The brewery that changed Minnesota liquor laws. Destination brewery with a full restaurant, beer hall, and beer garden. Try the Furious IPA.",
-    photoQuery: 'craft brewery taproom beer pints IPA',
+    wikiTitle: 'Surly_Brewing_Company',
     lat: 44.9731, lng: -93.2178,
   },
   {
@@ -93,7 +93,7 @@ const PLACES = [
     name: 'Minnesota State Fair',
     location: 'Falcon Heights, MN · Late Aug–Labor Day',
     desc: "The Great Minnesota Get-Together. Largest state fair in the US by daily attendance. 500+ foods on sticks, 12 days, 2 million visitors.",
-    photoQuery: 'state fair food on a stick carnival fairground crowds',
+    wikiTitle: 'Minnesota_State_Fair',
     lat: 44.9828, lng: -93.1677,
   },
 
@@ -104,7 +104,7 @@ const PLACES = [
     name: 'Walker Art Center',
     location: 'Lowry Hill, Minneapolis',
     desc: "World-class contemporary art with the adjacent Minneapolis Sculpture Garden — home to the iconic Spoonbridge and Cherry. Free Thursdays.",
-    photoQuery: 'spoonbridge cherry sculpture garden Minneapolis art museum',
+    wikiTitle: 'Walker_Art_Center',
     lat: 44.9683, lng: -93.2888,
   },
   {
@@ -113,7 +113,7 @@ const PLACES = [
     name: 'First Avenue',
     location: 'Downtown Minneapolis',
     desc: "Prince made it famous in Purple Rain. Still one of the best small venues in the country. The stars outside represent every headliner.",
-    photoQuery: 'First Avenue Minneapolis concert venue music hall night',
+    wikiTitle: 'First_Avenue_(venue)',
     lat: 44.9794, lng: -93.2765,
   },
   {
@@ -122,7 +122,7 @@ const PLACES = [
     name: 'Paisley Park',
     location: 'Chanhassen, MN',
     desc: "Prince's private studio and home, now open for tours daily. His ashes rest in the atrium. One of the most unique music pilgrimages anywhere.",
-    photoQuery: 'Prince Paisley Park music studio purple Minneapolis',
+    wikiTitle: 'Paisley_Park_Studios',
     lat: 44.8619, lng: -93.5311,
   },
   {
@@ -131,7 +131,7 @@ const PLACES = [
     name: 'Minneapolis Institute of Art',
     location: 'Whittier, Minneapolis',
     desc: "90,000+ works spanning 5,000 years, completely free. One of the top encyclopedic art museums in the country.",
-    photoQuery: 'art museum gallery interior fine art collection classical',
+    wikiTitle: 'Minneapolis_Institute_of_Art',
     lat: 44.9583, lng: -93.2733,
   },
 ]
@@ -192,10 +192,9 @@ export default function MNTab() {
   const [cat,    setCat]    = useState('all')
   const [photos, setPhotos] = useState({}) // id → url
 
-  // Fetch one photo per place via API route (cached 24h on server)
   useEffect(() => {
     PLACES.forEach(place => {
-      fetch(`/api/pexels-photo?q=${encodeURIComponent(place.photoQuery)}`)
+      fetch(`/api/wiki-photo?title=${encodeURIComponent(place.wikiTitle)}`)
         .then(r => r.json())
         .then(data => {
           if (data.url) setPhotos(prev => ({ ...prev, [place.id]: data.url }))
