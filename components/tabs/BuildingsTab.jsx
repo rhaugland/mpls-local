@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { BUILDINGS } from '@/data/buildings'
 
 const TYPE_COLORS = {
@@ -9,10 +9,14 @@ const TYPE_COLORS = {
   'Loft':      { bg: '#FFF7ED', color: '#C2410C' },
 }
 
-function BuildingCard({ b }) {
+function BuildingCard({ b, intent }) {
   const [flipped, setFlipped]   = useState(false)
   const [backTab, setBackTab]   = useState('listings')
-  const [filter, setFilter]     = useState('For Sale')
+  const [filter, setFilter]     = useState(intent === 'lease' ? 'For Rent' : 'For Sale')
+
+  useEffect(() => {
+    setFilter(intent === 'lease' ? 'For Rent' : 'For Sale')
+  }, [intent])
   const typeStyle = TYPE_COLORS[b.type] || { bg: '#F3F4F6', color: '#374151' }
   const listings  = b.listings || []
   const forSale   = listings.filter(l => l.status === 'For Sale')
@@ -182,21 +186,28 @@ function BuildingCard({ b }) {
   )
 }
 
-export default function BuildingsTab({ nbhd }) {
-  const visible = BUILDINGS.filter(b => b.neighborhood === nbhd.id)
+export default function BuildingsTab({ nbhd, intent }) {
+  let visible = BUILDINGS.filter(b => b.neighborhood === nbhd.id)
+  if (intent === 'buy')   visible = visible.filter(b => b.listings?.some(l => l.status === 'For Sale'))
+  if (intent === 'lease') visible = visible.filter(b => b.listings?.some(l => l.status === 'For Rent'))
+
+  const intentLabel = intent === 'buy' ? 'For Sale' : intent === 'lease' ? 'For Rent' : null
 
   return (
     <div className="buildings-tab">
 
       <div className="around-header">
-        <p className="section-eyebrow">DRG Listings</p>
+        <div className="around-header-top">
+          <p className="section-eyebrow">DRG Listings</p>
+          {intentLabel && <span className={`intent-badge ${intent}`}>{intentLabel}</span>}
+        </div>
         <h2 className="section-title">Available Buildings</h2>
       </div>
 
       <div className="buildings-results">
         <p className="dir-count">{visible.length} building{visible.length !== 1 ? 's' : ''} in {nbhd.name}</p>
         <div className="buildings-grid">
-          {visible.map(b => <BuildingCard key={b.id} b={b} />)}
+          {visible.map(b => <BuildingCard key={b.id} b={b} intent={intent} />)}
         </div>
       </div>
 

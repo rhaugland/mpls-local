@@ -1551,6 +1551,32 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--orange);
 }
 
+/* ─── Header right group ────────────────────── */
+
+.drg-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drg-msg-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.drg-msg-btn:active { background: rgba(255,255,255,0.25); }
+
 /* ─── Context Dropdown ──────────────────────── */
 
 .ctx-dd {
@@ -1617,6 +1643,83 @@ button { font-family: inherit; cursor: pointer; }
   font-weight: 800;
   letter-spacing: 0.5px;
   border-bottom: 2px solid var(--border);
+}
+
+/* Neighborhood rows with intent pills */
+.ctx-dd-nbhd-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.ctx-dd-nbhd-row:last-child { border-bottom: none; }
+
+.ctx-dd-nbhd-row.selected .ctx-dd-nbhd-name {
+  color: var(--orange);
+}
+
+.ctx-dd-nbhd-name {
+  flex: 1;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.1s;
+}
+
+.ctx-dd-nbhd-name:active { background: var(--beige); }
+
+.ctx-dd-intent-pills {
+  display: flex;
+  gap: 4px;
+  padding: 0 10px 0 0;
+  flex-shrink: 0;
+}
+
+.ctx-dd-intent-pill {
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: inherit;
+  background: var(--beige);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.12s;
+  letter-spacing: 0.2px;
+}
+
+.ctx-dd-intent-pill.active {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+/* Intent badge on Buildings tab header */
+.intent-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.intent-badge.buy {
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+
+.intent-badge.lease {
+  background: var(--green-bg);
+  color: var(--green);
 }
 
 /* ─── Vibe Tab ──────────────────────────────── */
@@ -1909,6 +2012,215 @@ button { font-family: inherit; cursor: pointer; }
   padding: 3px 9px;
   border-radius: 20px;
   letter-spacing: 0.1px;
+}
+
+/* ─── Message Modal ─────────────────────────── */
+
+.msg-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.msg-sheet {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  padding: 12px 20px 40px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  animation: slide-up 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.msg-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 0 auto 20px;
+}
+
+.msg-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.msg-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--navy);
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.msg-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.msg-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--beige);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.msg-field {
+  margin-bottom: 16px;
+}
+
+.msg-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: 0.2px;
+  margin-bottom: 8px;
+}
+
+.msg-agent-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.msg-agent-pill {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  background: var(--beige);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: all 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.msg-agent-pill.active {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.msg-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--navy);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.msg-input:focus { border-color: var(--navy); }
+
+.msg-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--navy);
+  background: var(--white);
+  outline: none;
+  resize: none;
+  line-height: 1.55;
+  transition: border-color 0.15s;
+}
+
+.msg-textarea:focus { border-color: var(--navy); }
+
+.msg-send-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+  transition: opacity 0.15s;
+  margin-top: 8px;
+}
+
+.msg-send-btn.disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.msg-error {
+  font-size: 12px;
+  color: #DC2626;
+  margin-bottom: 8px;
+}
+
+.msg-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 0 8px;
+  gap: 10px;
+}
+
+.msg-success-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--green-bg);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msg-success-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--navy);
+  letter-spacing: -0.3px;
+  text-transform: uppercase;
+}
+
+.msg-success-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 280px;
 }
 
 /* ─── Buy/Lease Tab Switcher ────────────────── */

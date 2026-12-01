@@ -1,0 +1,134 @@
+'use client'
+
+import { useState } from 'react'
+
+const AGENTS = [
+  { id: 'team',    name: 'Any agent'  },
+  { id: 'ryan',    name: 'Ryan H.'    },
+  { id: 'sarah',   name: 'Sarah M.'   },
+  { id: 'mike',    name: 'Mike T.'    },
+  { id: 'jessica', name: 'Jessica L.' },
+]
+
+export default function MessageModal({ onClose }) {
+  const [agent,   setAgent]   = useState('team')
+  const [name,    setName]    = useState('')
+  const [email,   setEmail]   = useState('')
+  const [message, setMessage] = useState('')
+  const [status,  setStatus]  = useState('idle') // idle | sending | sent | error
+
+  async function handleSend() {
+    if (!name.trim() || !message.trim()) return
+    setStatus('sending')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message, agent }),
+      })
+      if (!res.ok) throw new Error()
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  const canSend = name.trim().length > 0 && message.trim().length > 0
+
+  return (
+    <div className="msg-overlay" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="msg-sheet">
+
+        <div className="msg-handle" />
+
+        <div className="msg-header">
+          <div>
+            <p className="msg-title">Message DRG</p>
+            <p className="msg-subtitle">We'll reply to you directly</p>
+          </div>
+          <button className="msg-close-btn" onClick={onClose}>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        {status === 'sent' ? (
+          <div className="msg-success">
+            <div className="msg-success-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M5 13L9 17L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <p className="msg-success-title">Message sent!</p>
+            <p className="msg-success-text">We'll be in touch soon — expect a reply within one business day.</p>
+            <button className="msg-send-btn" onClick={onClose}>Done</button>
+          </div>
+        ) : (
+          <>
+            <div className="msg-field">
+              <label className="msg-label">Who do you want to reach?</label>
+              <div className="msg-agent-pills">
+                {AGENTS.map(a => (
+                  <button
+                    key={a.id}
+                    className={`msg-agent-pill${agent === a.id ? ' active' : ''}`}
+                    onClick={() => setAgent(a.id)}
+                  >
+                    {a.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="msg-field">
+              <label className="msg-label">Your name</label>
+              <input
+                type="text"
+                className="msg-input"
+                placeholder="First and last name"
+                value={name}
+                onChange={e => setName(e.target.value)}
+              />
+            </div>
+
+            <div className="msg-field">
+              <label className="msg-label">Email (so we can reply)</label>
+              <input
+                type="email"
+                className="msg-input"
+                placeholder="you@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="msg-field">
+              <label className="msg-label">Message</label>
+              <textarea
+                className="msg-textarea"
+                placeholder="What can we help you with?"
+                rows={4}
+                value={message}
+                onChange={e => setMessage(e.target.value)}
+              />
+            </div>
+
+            {status === 'error' && (
+              <p className="msg-error">Something went wrong — please try again.</p>
+            )}
+
+            <button
+              className={`msg-send-btn${!canSend ? ' disabled' : ''}`}
+              onClick={handleSend}
+              disabled={status === 'sending' || !canSend}
+            >
+              {status === 'sending' ? 'Sending...' : 'Send Message'}
+            </button>
+          </>
+        )}
+
+      </div>
+    </div>
+  )
+}
