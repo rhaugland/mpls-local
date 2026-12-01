@@ -11,12 +11,12 @@ const PRICE_MAP = {
 }
 
 const QUERIES = {
-  restaurants: 'best restaurants dining downtown Minneapolis',
-  coffee: 'coffee shops cafes espresso bars downtown Minneapolis',
-  nightlife: 'bars cocktail lounges nightlife downtown Minneapolis',
-  entertainment: 'entertainment theaters music venues attractions downtown Minneapolis',
-  shopping: 'shopping boutiques retail stores downtown Minneapolis',
-  essentials: 'grocery pharmacy fitness gym downtown Minneapolis',
+  restaurants:   'restaurants dining',
+  coffee:        'coffee shops cafes espresso',
+  nightlife:     'bars cocktail lounges nightlife',
+  entertainment: 'entertainment theaters music venues',
+  shopping:      'shopping boutiques retail stores',
+  essentials:    'grocery pharmacy fitness gym',
 }
 
 function haversine(lat1, lon1, lat2, lon2) {
@@ -39,6 +39,7 @@ const FIELD_MASK = [
   'places.userRatingCount',
   'places.photos',
   'places.googleMapsUri',
+  'places.websiteUri',
   'places.priceLevel',
   'places.location',
   'places.primaryTypeDisplayName',
@@ -104,8 +105,11 @@ export async function GET(request) {
         image,
         category: p.primaryTypeDisplayName?.text || '',
         url: p.googleMapsUri || '',
+        website: p.websiteUri || null,
         price: PRICE_MAP[p.priceLevel] || '',
         isOpen: p.currentOpeningHours?.openNow ?? null,
+        lat: pLat || null,
+        lng: pLng || null,
       }
     })
 
