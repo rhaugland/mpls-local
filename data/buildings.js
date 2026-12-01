@@ -12,6 +12,7 @@ export const BUILDINGS = [
     priceRange: '$350K – $2M',
     highlight: 'Premier skyline and Mississippi River views from the 36th floor.',
     tags: ['Concierge', 'Pool', 'Valet Parking'],
+    image: 'https://picsum.photos/seed/carlyle-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=carlyle',
   },
   {
@@ -25,6 +26,7 @@ export const BUILDINGS = [
     priceRange: '$250K – $650K',
     highlight: 'Modern high-rise a block from US Bank Stadium with rooftop terrace.',
     tags: ['Rooftop Deck', 'Dog-Friendly', 'EV Charging'],
+    image: 'https://picsum.photos/seed/flux-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=flux',
   },
   {
@@ -38,6 +40,7 @@ export const BUILDINGS = [
     priceRange: '$200K – $500K',
     highlight: 'Boutique Loring Park-adjacent building with skyway access.',
     tags: ['Skyway Access', 'Pet-Friendly', 'Bike Storage'],
+    image: 'https://picsum.photos/seed/7west-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=7-west',
   },
   {
@@ -51,6 +54,7 @@ export const BUILDINGS = [
     priceRange: '$300K – $900K',
     highlight: 'Boutique North Loop building above premier retail and dining.',
     tags: ['Boutique', 'Exposed Brick', 'Target Field Views'],
+    image: 'https://picsum.photos/seed/rail-northloop/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=rail',
   },
   {
@@ -64,6 +68,7 @@ export const BUILDINGS = [
     priceRange: '$350K – $1.1M',
     highlight: 'Newest luxury tower with skyline views and rooftop pool.',
     tags: ['Rooftop Pool', 'Concierge', 'LEED Certified'],
+    image: 'https://picsum.photos/seed/nlgreen-mpls/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=north-loop-green',
   },
   {
@@ -77,6 +82,7 @@ export const BUILDINGS = [
     priceRange: '$275K – $700K',
     highlight: 'Converted industrial lofts with original brick and timber beams.',
     tags: ['Original Loft', 'High Ceilings', 'Private Balconies'],
+    image: 'https://picsum.photos/seed/ironworks-nl/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=ironworks',
   },
   {
@@ -90,6 +96,7 @@ export const BUILDINGS = [
     priceRange: '$250K – $600K',
     highlight: 'Converted flour mill steps from the Stone Arch Bridge.',
     tags: ['Exposed Brick', 'High Ceilings', 'Riverfront'],
+    image: 'https://picsum.photos/seed/stonebridge-mill/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=stonebridge-lofts',
   },
   {
@@ -103,6 +110,7 @@ export const BUILDINGS = [
     priceRange: '$300K – $750K',
     highlight: 'Luxury condos above the Mill City Museum on the Mississippi.',
     tags: ['Museum District', 'Rooftop Terrace', 'River Views'],
+    image: 'https://picsum.photos/seed/millcity-quarter/600/320',
     condoGuideUrl: 'https://condoguide.drgmpls.com/Building?slug=mill-city-quarter',
   },
 ]

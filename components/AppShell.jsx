@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Header from '@/components/Header'
 import HomeTab from '@/components/tabs/HomeTab'
 import AroundTab from '@/components/tabs/AroundTab'
-import ScoresTab from '@/components/tabs/ScoresTab'
 import BuildingsTab from '@/components/tabs/BuildingsTab'
 
 function IconHome({ active }) {
@@ -65,7 +64,6 @@ function IconBuildings({ active }) {
 const TABS = [
   { id: 'home',      label: 'Home',      Icon: IconHome },
   { id: 'nearby',    label: 'Nearby',    Icon: IconNearby },
-  { id: 'scores',    label: 'Scores',    Icon: IconScores },
   { id: 'buildings', label: 'Buildings', Icon: IconBuildings },
 ]
 
@@ -78,7 +76,6 @@ export default function AppShell() {
       <main className="tab-content">
         {tab === 'home'      && <HomeTab />}
         {tab === 'nearby'    && <AroundTab />}
-        {tab === 'scores'    && <ScoresTab />}
         {tab === 'buildings' && <BuildingsTab />}
       </main>
       <nav className="bottom-nav">

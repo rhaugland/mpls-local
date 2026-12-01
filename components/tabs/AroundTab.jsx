@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { NEIGHBORHOODS } from '@/data/neighborhoods'
 import { DRG_COMMENTS, DRG_AGENTS } from '@/data/drgComments'
+import NeighborhoodDropdown from '@/components/NeighborhoodDropdown'
 
 const DEFAULT_AGENT = {
   name: 'DRG Team',
@@ -23,47 +24,65 @@ const CATEGORIES = [
   { id: 'essentials',    label: 'Essentials'     },
 ]
 
-function NeighborhoodDropdown({ value, onChange }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    function onClickOutside(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [])
-
+function ScoreBar({ value, max = 100 }) {
+  const pct = Math.round((value / max) * 100)
   return (
-    <div className="nbhd-dd" ref={ref}>
-      <button className="nbhd-dd-trigger" onClick={() => setOpen(o => !o)}>
-        {value.name}
-        <svg
-          width="12" height="12" viewBox="0 0 12 12" fill="none"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
-        >
-          <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </button>
-      {open && (
-        <div className="nbhd-dd-menu">
-          {NEIGHBORHOODS.map(n => (
-            <button
-              key={n.id}
-              className={`nbhd-dd-item${value.id === n.id ? ' active' : ''}`}
-              onClick={() => { onChange(n); setOpen(false) }}
-            >
-              {n.name}
-              {value.id === n.id && (
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <path d="M2 7L5.5 10.5L12 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              )}
-            </button>
-          ))}
+    <div className="score-bar-track">
+      <div className="score-bar-fill" style={{ width: `${pct}%` }} />
+    </div>
+  )
+}
+
+function NeighborhoodScorePanel({ nbhd }) {
+  return (
+    <div className="nbhd-score-panel">
+      <div className="nbhd-score-panel-top">
+        <div>
+          <p className="nbhd-score-panel-name">{nbhd.name}</p>
+          <p className="nbhd-score-panel-tagline">{nbhd.tagline}</p>
         </div>
-      )}
+        <a
+          href={nbhd.condoGuideUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="nbhd-score-panel-link"
+        >
+          View Guide →
+        </a>
+      </div>
+      <p className="nbhd-score-panel-desc">{nbhd.description}</p>
+      <div className="nbhd-score-panel-scores">
+        <div className="scores-metric">
+          <div className="scores-metric-header">
+            <span className="scores-metric-label">Walk Score</span>
+            <span className="scores-metric-num">{nbhd.stats.walkScore}</span>
+          </div>
+          <ScoreBar value={nbhd.stats.walkScore} />
+        </div>
+        <div className="scores-metric">
+          <div className="scores-metric-header">
+            <span className="scores-metric-label">Transit Score</span>
+            <span className="scores-metric-num">{nbhd.stats.transitScore}</span>
+          </div>
+          <ScoreBar value={nbhd.stats.transitScore} />
+        </div>
+      </div>
+      <div className="nbhd-score-panel-facts">
+        <div className="scores-fact">
+          <span className="scores-fact-num">{nbhd.stats.buildings}</span>
+          <span className="scores-fact-label">Buildings</span>
+        </div>
+        <div className="scores-fact-divider" />
+        <div className="scores-fact">
+          <span className="scores-fact-num">{nbhd.stats.medianPsf}</span>
+          <span className="scores-fact-label">Median / Sq Ft</span>
+        </div>
+      </div>
+      <div className="scores-tags">
+        {nbhd.tags.map(tag => (
+          <span key={tag} className="nbhd-tag">{tag}</span>
+        ))}
+      </div>
     </div>
   )
 }
@@ -260,6 +279,10 @@ export default function AroundTab() {
           <NeighborhoodDropdown value={nbhd} onChange={setNbhd} />
         </div>
         <h2 className="section-title">What's Around</h2>
+      </div>
+
+      <div className="around-score-wrap">
+        <NeighborhoodScorePanel nbhd={nbhd} />
       </div>
 
       <div className="cat-strip-wrap">
