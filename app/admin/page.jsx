@@ -5,9 +5,12 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import AdminApp from '@/components/admin/AdminApp'
 
-// ── Admin Login ────────────────────────────────────────────────────
+// ── Auth Gate ──────────────────────────────────────────────────────
 
-function AdminLogin() {
+function AuthGate() {
+  const [mode,     setMode]     = useState('signin') // signin | signup
+  const [name,     setName]     = useState('')
+  const [title,    setTitle]    = useState('')
   const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
   const [error,    setError]    = useState('')
@@ -20,6 +23,37 @@ function AdminLogin() {
     setLoading(false)
   }
 
+  async function handleSignUp() {
+    if (!name.trim()) { setError('Name is required'); return }
+    setLoading(true); setError('')
+
+    const { data, error } = await supabase.auth.signUp({ email, password })
+    if (error) { setError(error.message); setLoading(false); return }
+
+    if (!data.session) {
+      const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password })
+      if (signInErr) { setError(signInErr.message); setLoading(false); return }
+    }
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      const agentKey = name.trim().split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + user.id.slice(0, 4)
+      await supabase.from('team_members').insert({
+        auth_user_id: user.id,
+        agent_key:    agentKey,
+        name:         name.trim(),
+        title:        title.trim() || 'DRG Agent',
+        bio:          '',
+        fun_facts:    [],
+        sort_order:   0,
+      })
+    }
+    setLoading(false)
+  }
+
+  const submit = mode === 'signup' ? handleSignUp : handleSignIn
+  const canSubmit = email.trim() && password.trim() && (mode === 'signin' || name.trim())
+
   return (
     <div className="admin-login-wrap">
       <div className="admin-login-card">
@@ -27,44 +61,33 @@ function AdminLogin() {
           <div className="drg-logo-box" style={{ fontSize: 14 }}>DRG</div>
         </div>
         <p className="admin-login-title">Team Portal</p>
-        <p className="admin-login-sub">Sign in with your DRG account</p>
 
-        <input className="admin-input" type="email"    placeholder="Email"    value={email}    onChange={e => setEmail(e.target.value)}    />
-        <input className="admin-input" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSignIn()} />
+        <div className="admin-mode-toggle">
+          <button className={`admin-mode-btn${mode === 'signin' ? ' active' : ''}`} onClick={() => { setMode('signin'); setError('') }}>Sign in</button>
+          <button className={`admin-mode-btn${mode === 'signup' ? ' active' : ''}`} onClick={() => { setMode('signup'); setError('') }}>Create account</button>
+        </div>
+
+        {mode === 'signup' && (
+          <>
+            <input className="admin-input" type="text"  placeholder="Your full name"       value={name}  onChange={e => setName(e.target.value)}  />
+            <input className="admin-input" type="text"  placeholder="Title (e.g. Managing Broker)" value={title} onChange={e => setTitle(e.target.value)} />
+          </>
+        )}
+        <input className="admin-input" type="email"    placeholder="Email"    value={email}    onChange={e => setEmail(e.target.value)} />
+        <input className="admin-input" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && canSubmit && submit()} />
 
         {error && <p className="admin-error">{error}</p>}
 
-        <button className="admin-btn-primary" onClick={handleSignIn} disabled={loading}>
-          {loading ? 'Signing in…' : 'Sign in'}
+        <button className="admin-btn-primary" onClick={submit} disabled={loading || !canSubmit}>
+          {loading ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}
         </button>
-      </div>
-    </div>
-  )
-}
 
-// ── Claim Profile ──────────────────────────────────────────────────
-
-function ClaimProfile({ claimList, onClaim, onSignOut }) {
-  return (
-    <div className="admin-login-wrap">
-      <div className="admin-login-card">
-        <p className="admin-login-title">Who are you?</p>
-        <p className="admin-login-sub">Select your DRG profile to claim it</p>
-        <div className="admin-claim-list">
-          {claimList.map(m => (
-            <button key={m.id} className="admin-claim-row" onClick={() => onClaim(m.id)}>
-              <div className="admin-claim-avatar">{m.name[0]}</div>
-              <div>
-                <p className="admin-claim-name">{m.name}</p>
-                <p className="admin-claim-title">{m.title}</p>
-              </div>
-            </button>
-          ))}
-          {claimList.length === 0 && (
-            <p className="admin-login-sub">No unclaimed profiles — contact your admin.</p>
-          )}
-        </div>
-        <button className="admin-btn-ghost" onClick={onSignOut}>Sign out</button>
+        {mode === 'signup' && (
+          <p className="admin-login-sub" style={{ marginTop: 4 }}>
+            Your profile will appear in the Team tab immediately.
+          </p>
+        )}
       </div>
     </div>
   )
@@ -73,35 +96,22 @@ function ClaimProfile({ claimList, onClaim, onSignOut }) {
 // ── Page ───────────────────────────────────────────────────────────
 
 export default function AdminPage() {
-  const { user, loading: authLoading, signOut } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const [teamMember, setTeamMember] = useState(null)
-  const [claimList,  setClaimList]  = useState([])
   const [checking,   setChecking]   = useState(true)
 
   useEffect(() => {
     if (authLoading) return
     if (!user) { setChecking(false); return }
-    checkAdmin()
+    checkMember()
   }, [user, authLoading])
 
-  async function checkAdmin() {
+  async function checkMember() {
     setChecking(true)
     const { data } = await supabase.from('team_members')
       .select('*').eq('auth_user_id', user.id).single()
-    if (data) {
-      setTeamMember(data)
-    } else {
-      const { data: unclaimed } = await supabase.from('team_members')
-        .select('*').is('auth_user_id', null).order('sort_order')
-      setClaimList(unclaimed || [])
-    }
+    setTeamMember(data || null)
     setChecking(false)
-  }
-
-  async function claimProfile(memberId) {
-    await supabase.from('team_members')
-      .update({ auth_user_id: user.id }).eq('id', memberId)
-    checkAdmin()
   }
 
   if (authLoading || checking) {
@@ -112,7 +122,6 @@ export default function AdminPage() {
     )
   }
 
-  if (!user)       return <AdminLogin />
-  if (!teamMember) return <ClaimProfile claimList={claimList} onClaim={claimProfile} onSignOut={signOut} />
+  if (!user || !teamMember) return <AuthGate />
   return <AdminApp teamMember={teamMember} onUpdateMember={setTeamMember} />
 }

@@ -3159,6 +3159,37 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ─── Claim Profile ─────────────────────────── */
 
+.admin-mode-toggle {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.admin-mode-btn {
+  flex: 1;
+  padding: 9px;
+  border-radius: 6px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-mode-btn.active {
+  background: var(--white);
+  color: var(--navy);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
 .admin-claim-list {
   display: flex;
   flex-direction: column;
