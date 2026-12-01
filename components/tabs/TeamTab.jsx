@@ -7,6 +7,13 @@ const AGENT_BIOS = {
   jessica: "Jessica leads the DRG listings team. Her market knowledge and staging expertise consistently deliver above-ask results for sellers.",
 }
 
+const AGENT_FACTS = {
+  ryan:    ['Vikings fan', 'Home cook', 'Cold plunge devotee', 'Coffee snob'],
+  sarah:   ['Dog mom × 2', 'Avid hiker', 'Brunch regular', 'True crime podcast fan'],
+  mike:    ['Craft beer nerd', 'Cyclists', 'Farmers market every Saturday', 'Wolves fan'],
+  jessica: ['Wine collector', 'Interior design obsessed', 'Marathon runner', 'Early riser'],
+}
+
 export default function TeamTab() {
   return (
     <div className="team-tab">
@@ -30,6 +37,11 @@ export default function TeamTab() {
               <span className="team-agent-name">{agent.name}</span>
               <span className="team-agent-title">{agent.title}</span>
               <p className="team-agent-bio">{AGENT_BIOS[key]}</p>
+              <div className="team-agent-facts">
+                {AGENT_FACTS[key]?.map(fact => (
+                  <span key={fact} className="team-fact-pill">{fact}</span>
+                ))}
+              </div>
             </div>
           </div>
         ))}
