@@ -4,42 +4,32 @@ import { useState, useEffect } from 'react'
 
 // ── Bar Chart ──────────────────────────────────────────────────────
 
-function BarChart({ data, color = '#1a2e4a' }) {
-  if (!data?.length) return null
+function BarChart({ data, color }) {
+  if (!data?.length) return <div className="dash-chart-empty">No data yet</div>
   const max = Math.max(...data.map(d => d.value), 1)
-  const W = data.length
-  const barW = Math.max(2, Math.floor(560 / W) - 2)
-  const gap  = Math.floor(560 / W)
 
   return (
     <div className="dash-chart-wrap">
-      <svg viewBox={`0 0 ${W * gap} 80`} className="dash-chart-svg" preserveAspectRatio="none">
+      <div className="dash-bars">
+        {data.map((d, i) => (
+          <div key={i} className="dash-bar-col" title={`${d.label}: ${d.value}`}>
+            <div
+              className="dash-bar"
+              style={{
+                height: `${Math.max((d.value / max) * 100, d.value > 0 ? 4 : 0)}%`,
+                background: color,
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="dash-x-labels">
         {data.map((d, i) => {
-          const h = Math.max((d.value / max) * 72, d.value > 0 ? 4 : 0)
+          const step = Math.ceil(data.length / 5)
+          const show = i === 0 || i === data.length - 1 || i % step === 0
           return (
-            <g key={i}>
-              <rect
-                x={i * gap + (gap - barW) / 2}
-                y={80 - h}
-                width={barW}
-                height={h}
-                fill={color}
-                rx={2}
-                opacity={0.85}
-              />
-              {d.value > 0 && (
-                <title>{d.label}: {d.value}</title>
-              )}
-            </g>
-          )
-        })}
-      </svg>
-      <div className="dash-chart-labels">
-        {data.map((d, i) => {
-          const show = data.length <= 10 || i === 0 || i === data.length - 1 || i % Math.ceil(data.length / 6) === 0
-          return (
-            <span key={i} className="dash-chart-label" style={{ opacity: show ? 1 : 0 }}>
-              {d.label.length > 5 ? d.label.slice(5) : d.label}
+            <span key={i} className="dash-x-label" style={{ opacity: show ? 1 : 0 }}>
+              {d.label}
             </span>
           )
         })}
@@ -50,13 +40,17 @@ function BarChart({ data, color = '#1a2e4a' }) {
 
 // ── Stat Card ──────────────────────────────────────────────────────
 
-function StatCard({ title, total, data, color, ranges, range, onRange }) {
+function StatCard({ title, total, totalLabel, data, color, ranges, range, onRange }) {
+  const periodTotal = data?.reduce((s, d) => s + d.value, 0) ?? 0
+  const currentRange = ranges.find(r => r.id === range)
+
   return (
     <div className="dash-card">
-      <div className="dash-card-header">
-        <div>
-          <p className="dash-card-title">{title}</p>
-          <p className="dash-card-total">{total?.toLocaleString() ?? '—'} <span>all time</span></p>
+      <div className="dash-card-top">
+        <div className="dash-card-meta">
+          <p className="dash-card-eyebrow">{title}</p>
+          <p className="dash-card-big">{total?.toLocaleString() ?? '—'}</p>
+          <p className="dash-card-sub">{totalLabel}</p>
         </div>
         <div className="dash-range-pills">
           {ranges.map(r => (
@@ -68,10 +62,12 @@ function StatCard({ title, total, data, color, ranges, range, onRange }) {
           ))}
         </div>
       </div>
-      <div className="dash-card-sum">
-        {data ? data.reduce((s, d) => s + d.value, 0).toLocaleString() : '—'}
-        <span> {ranges.find(r => r.id === range)?.label.toLowerCase()}</span>
+
+      <div className="dash-period-row">
+        <span className="dash-period-count">{periodTotal.toLocaleString()}</span>
+        <span className="dash-period-label">in the last {currentRange?.label}</span>
       </div>
+
       <BarChart data={data} color={color} />
     </div>
   )
@@ -80,45 +76,55 @@ function StatCard({ title, total, data, color, ranges, range, onRange }) {
 // ── Dashboard ──────────────────────────────────────────────────────
 
 export default function DashboardPage() {
-  const [authed,     setAuthed]     = useState(false)
-  const [checking,   setChecking]   = useState(true)
-  const [email,      setEmail]      = useState('')
-  const [password,   setPassword]   = useState('')
-  const [loginErr,   setLoginErr]   = useState('')
-  const [loggingIn,  setLoggingIn]  = useState(false)
-  const [stats,      setStats]      = useState(null)
-  const [loading,    setLoading]    = useState(false)
-  const [viewRange,  setViewRange]  = useState('week')
+  const [authed,      setAuthed]      = useState(false)
+  const [checking,    setChecking]    = useState(true)
+  const [email,       setEmail]       = useState('')
+  const [password,    setPassword]    = useState('')
+  const [loginErr,    setLoginErr]    = useState('')
+  const [loggingIn,   setLoggingIn]   = useState(false)
+  const [stats,       setStats]       = useState(null)
+  const [loadingData, setLoadingData] = useState(false)
+  const [viewRange,   setViewRange]   = useState('week')
   const [signupRange, setSignupRange] = useState('week')
 
-  const VIEW_RANGES   = [{ id: 'day', label: '24h' }, { id: 'week', label: '7d' }, { id: 'month', label: '30d' }]
-  const SIGNUP_RANGES = [{ id: 'week', label: '7d' }, { id: 'month', label: '30d' }]
+  const VIEW_RANGES   = [{ id: 'day', label: '24h' }, { id: 'week', label: '7 days' }, { id: 'month', label: '30 days' }]
+  const SIGNUP_RANGES = [{ id: 'week', label: '7 days' }, { id: 'month', label: '30 days' }]
 
-  // Check if already authed by hitting stats endpoint
+  async function loadStats() {
+    setLoadingData(true)
+    try {
+      const res = await fetch('/api/dashboard/stats')
+      if (res.ok) {
+        const data = await res.json()
+        setStats(data)
+        setAuthed(true)
+      }
+    } catch {}
+    setLoadingData(false)
+  }
+
   useEffect(() => {
     fetch('/api/dashboard/stats')
-      .then(r => {
-        if (r.ok) { setAuthed(true); return r.json() }
-        return null
-      })
-      .then(data => { if (data) setStats(data) })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data) { setStats(data); setAuthed(true) } })
+      .catch(() => {})
       .finally(() => setChecking(false))
   }, [])
 
   async function handleLogin(e) {
     e.preventDefault()
     setLoggingIn(true); setLoginErr('')
-    const res  = await fetch('/api/dashboard/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
-    if (!res.ok) { setLoginErr('Incorrect email or password.'); setLoggingIn(false); return }
-    setAuthed(true)
-    setLoading(true)
-    const data = await fetch('/api/dashboard/stats').then(r => r.json())
-    setStats(data)
-    setLoading(false)
+    try {
+      const res = await fetch('/api/dashboard/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      if (!res.ok) { setLoginErr('Incorrect email or password.'); setLoggingIn(false); return }
+      await loadStats()
+    } catch {
+      setLoginErr('Something went wrong — try again.')
+    }
     setLoggingIn(false)
   }
 
@@ -129,37 +135,44 @@ export default function DashboardPage() {
 
   if (checking) {
     return (
-      <div className="dash-loading">
-        <p>Loading…</p>
+      <div className="dash-gate">
+        <p className="dash-gate-loading">Loading…</p>
       </div>
     )
   }
 
   if (!authed) {
     return (
-      <div className="dash-login-wrap">
+      <div className="dash-gate">
         <div className="dash-login-card">
-          <div className="dash-login-logo">
-            <div className="drg-logo-box" style={{ fontSize: 14 }}>DRG</div>
+          <div className="dash-login-brand">
+            <div className="drg-logo-box" style={{ fontSize: 13, padding: '6px 10px' }}>DRG</div>
+            <span className="dash-login-brand-label">Dashboard</span>
           </div>
-          <p className="dash-login-title">Dashboard</p>
-          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input
-              className="admin-input"
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              autoComplete="email"
-            />
-            <input
-              className="admin-input"
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
+
+          <form onSubmit={handleLogin} className="dash-login-form">
+            <div className="admin-field">
+              <label className="admin-label">Email</label>
+              <input
+                className="admin-input"
+                type="email"
+                placeholder="you@drg.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+              />
+            </div>
+            <div className="admin-field">
+              <label className="admin-label">Password</label>
+              <input
+                className="admin-input"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
             {loginErr && <p className="admin-error">{loginErr}</p>}
             <button
               className="admin-btn-primary"
@@ -175,38 +188,62 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="dash-wrap">
-      <div className="dash-header">
-        <div className="dash-header-left">
-          <div className="drg-logo-box" style={{ fontSize: 13 }}>DRG</div>
-          <h1 className="dash-title">Dashboard</h1>
-        </div>
-        <button className="dash-signout" onClick={handleSignOut}>Sign out</button>
-      </div>
+    <div className="dash-page">
 
-      {loading && <p className="dash-status">Loading stats…</p>}
-
-      {stats && (
-        <div className="dash-cards">
-          <StatCard
-            title="Website Hits"
-            total={stats.totals?.views}
-            data={stats.views?.[viewRange]}
-            color="#1a2e4a"
-            ranges={VIEW_RANGES}
-            range={viewRange}
-            onRange={setViewRange}
-          />
-          <StatCard
-            title="User Sign-ups"
-            total={stats.totals?.signups}
-            data={stats.signups?.[signupRange]}
-            color="#2563eb"
-            ranges={SIGNUP_RANGES}
-            range={signupRange}
-            onRange={setSignupRange}
-          />
+      <header className="drg-header">
+        <div className="drg-logo">
+          <div className="drg-logo-box">DRG</div>
+          <div className="drg-logo-label">
+            <span>ANALYTICS</span>
+            <span>DASHBOARD</span>
+          </div>
         </div>
+        <button className="dash-signout-btn" onClick={handleSignOut}>Sign out</button>
+      </header>
+
+      {loadingData && (
+        <div className="dash-loading-bar">
+          <p className="dash-loading-text">Loading…</p>
+        </div>
+      )}
+
+      {stats && !loadingData && (
+        <>
+          {/* Summary row */}
+          <div className="dash-summary-row">
+            <div className="dash-summary-card">
+              <p className="dash-summary-label">Total Hits</p>
+              <p className="dash-summary-value">{stats.totals?.views?.toLocaleString() ?? '—'}</p>
+            </div>
+            <div className="dash-summary-card">
+              <p className="dash-summary-label">Total Sign-ups</p>
+              <p className="dash-summary-value">{stats.totals?.signups?.toLocaleString() ?? '—'}</p>
+            </div>
+          </div>
+
+          <div className="dash-cards">
+            <StatCard
+              title="Website Hits"
+              total={stats.totals?.views}
+              totalLabel="all time"
+              data={stats.views?.[viewRange]}
+              color="var(--navy)"
+              ranges={VIEW_RANGES}
+              range={viewRange}
+              onRange={setViewRange}
+            />
+            <StatCard
+              title="User Sign-ups"
+              total={stats.totals?.signups}
+              totalLabel="all time"
+              data={stats.signups?.[signupRange]}
+              color="#2563eb"
+              ranges={SIGNUP_RANGES}
+              range={signupRange}
+              onRange={setSignupRange}
+            />
+          </div>
+        </>
       )}
     </div>
   )

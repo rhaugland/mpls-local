@@ -3,34 +3,44 @@ import { createClient } from '@supabase/supabase-js'
 
 const SESSION_TOKEN = 'drg_dash_a7f3k9x2'
 
-function auth(request) {
+function isAuthed(request) {
   return request.cookies.get('ds')?.value === SESSION_TOKEN
 }
 
-// Use service role key if available, fall back to anon
 function getClient() {
-  const url  = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key  = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   return createClient(url, key)
 }
 
-function fillDays(rows, days) {
+// Bucket an array of ISO timestamp strings into day buckets for the last N days
+function bucketByDay(timestamps, days) {
   const map = {}
-  rows.forEach(r => { map[r.day] = Number(r.count) })
+  timestamps.forEach(ts => {
+    const key = new Date(ts).toISOString().slice(0, 10)
+    map[key] = (map[key] || 0) + 1
+  })
   const result = []
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date()
     d.setUTCHours(0, 0, 0, 0)
     d.setUTCDate(d.getUTCDate() - i)
     const key = d.toISOString().slice(0, 10)
-    result.push({ label: key, value: map[key] || 0 })
+    const label = new Date(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+    result.push({ label, value: map[key] || 0 })
   }
   return result
 }
 
-function fillHours(rows) {
+// Bucket into 24 hour slots
+function bucketByHour(timestamps) {
   const map = {}
-  rows.forEach(r => { map[r.hour] = Number(r.count) })
+  timestamps.forEach(ts => {
+    const d = new Date(ts)
+    d.setMinutes(0, 0, 0)
+    const key = d.toISOString().slice(0, 13)
+    map[key] = (map[key] || 0) + 1
+  })
   const result = []
   for (let i = 23; i >= 0; i--) {
     const d = new Date()
@@ -44,49 +54,45 @@ function fillHours(rows) {
 }
 
 export async function GET(request) {
-  if (!auth(request)) {
+  if (!isAuthed(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   const db = getClient()
+  const now = new Date()
+  const ago30 = new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString()
+  const ago24h = new Date(now - 24 * 60 * 60 * 1000).toISOString()
 
-  // ── Page views: last 24h by hour ──────────────────────────────────
-  const { data: views24h } = await db.rpc('page_views_by_hour', { hours_back: 24 })
-    .catch(() => ({ data: null }))
+  try {
+    const [viewsRes, signupsRes, totalViewsRes, totalSignupsRes] = await Promise.all([
+      db.from('page_views').select('created_at').gte('created_at', ago30),
+      db.from('profiles').select('created_at').gte('created_at', ago30),
+      db.from('page_views').select('*', { count: 'exact', head: true }),
+      db.from('profiles').select('*', { count: 'exact', head: true }),
+    ])
 
-  // ── Page views: last 7d by day ────────────────────────────────────
-  const { data: views7d } = await db.rpc('page_views_by_day', { days_back: 7 })
-    .catch(() => ({ data: null }))
+    const viewTs    = (viewsRes.data   || []).map(r => r.created_at)
+    const signupTs  = (signupsRes.data || []).map(r => r.created_at)
 
-  // ── Page views: last 30d by day ───────────────────────────────────
-  const { data: views30d } = await db.rpc('page_views_by_day', { days_back: 30 })
-    .catch(() => ({ data: null }))
+    const views24hTs = viewTs.filter(ts => ts >= ago24h)
 
-  // ── Signups: last 7d by day ───────────────────────────────────────
-  const { data: signups7d } = await db.rpc('signups_by_day', { days_back: 7 })
-    .catch(() => ({ data: null }))
-
-  // ── Signups: last 30d by day ──────────────────────────────────────
-  const { data: signups30d } = await db.rpc('signups_by_day', { days_back: 30 })
-    .catch(() => ({ data: null }))
-
-  // ── Totals ────────────────────────────────────────────────────────
-  const { count: totalViews }   = await db.from('page_views').select('*', { count: 'exact', head: true })
-  const { count: totalSignups } = await db.from('profiles').select('*', { count: 'exact', head: true })
-
-  return NextResponse.json({
-    views: {
-      day:   fillHours(views24h  || []),
-      week:  fillDays(views7d    || [], 7),
-      month: fillDays(views30d   || [], 30),
-    },
-    signups: {
-      week:  fillDays(signups7d  || [], 7),
-      month: fillDays(signups30d || [], 30),
-    },
-    totals: {
-      views:   totalViews   || 0,
-      signups: totalSignups || 0,
-    },
-  })
+    return NextResponse.json({
+      views: {
+        day:   bucketByHour(views24hTs),
+        week:  bucketByDay(viewTs, 7),
+        month: bucketByDay(viewTs, 30),
+      },
+      signups: {
+        week:  bucketByDay(signupTs, 7),
+        month: bucketByDay(signupTs, 30),
+      },
+      totals: {
+        views:   totalViewsRes.count   || 0,
+        signups: totalSignupsRes.count || 0,
+      },
+    })
+  } catch (err) {
+    console.error('[dashboard/stats]', err)
+    return NextResponse.json({ error: 'Failed to load stats' }, { status: 500 })
+  }
 }
