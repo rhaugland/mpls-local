@@ -113,12 +113,10 @@ export default function MessagesTab({ teamMember }) {
     const msgs = data || []
     setMessages(msgs)
 
-    // Fetch names for unique user_ids
+    // Fetch names for unique user_ids via security definer RPC (bypasses RLS)
     const ids = [...new Set(msgs.map(m => m.user_id).filter(Boolean))]
     if (ids.length) {
-      const { data: profiles } = await supabase.from('profiles')
-        .select('id, first_name, last_name, email')
-        .in('id', ids)
+      const { data: profiles } = await supabase.rpc('get_profiles_by_ids', { user_ids: ids })
       if (profiles) {
         const map = {}
         profiles.forEach(p => {
