@@ -3,6 +3,20 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { BUILDINGS } from '@/data/buildings'
+
+const CHECKLIST_ITEMS = [
+  { id: 'research',   label: 'Research neighborhoods' },
+  { id: 'budget',     label: 'Set a housing budget' },
+  { id: 'tour',       label: 'Tour buildings' },
+  { id: 'apply',      label: 'Submit a rental/purchase application' },
+  { id: 'movers',     label: 'Book a moving company' },
+  { id: 'utilities',  label: 'Set up utilities' },
+  { id: 'address',    label: 'Update your address (USPS, bank, DMV)' },
+  { id: 'insurance',  label: "Get renter's or homeowner's insurance" },
+  { id: 'explore',    label: 'Explore your new neighborhood' },
+  { id: 'neighbors',  label: 'Introduce yourself to neighbors' },
+]
 
 function fmt(n) {
   return n?.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) ?? '$0'
@@ -130,9 +144,11 @@ export default function ProfilePanel({ onClose, onOpenMessages }) {
   const [lastName,   setLastName]   = useState(profile?.last_name  || '')
   const [saving,     setSaving]     = useState(false)
   const [saveMsg,    setSaveMsg]    = useState('')
-  const [messages,   setMessages]   = useState([])
-  const [budget,     setBudget]     = useState(null)
-  const [editBudget, setEditBudget] = useState(false)
+  const [messages,     setMessages]     = useState([])
+  const [budget,       setBudget]       = useState(null)
+  const [editBudget,   setEditBudget]   = useState(false)
+  const [favBuildings, setFavBuildings] = useState([])
+  const [checked,      setChecked]      = useState(new Set())
 
   useEffect(() => {
     if (!user) return
@@ -141,7 +157,37 @@ export default function ProfilePanel({ onClose, onOpenMessages }) {
       .then(({ data }) => setMessages(data || []))
     supabase.from('saved_budgets').select('*').eq('user_id', user.id).single()
       .then(({ data }) => setBudget(data))
+    supabase.from('saved_buildings').select('building_id').eq('user_id', user.id)
+      .then(({ data }) => {
+        if (data) {
+          const ids = data.map(r => r.building_id)
+          setFavBuildings(BUILDINGS.filter(b => ids.includes(b.id)))
+        }
+      })
+    supabase.from('moving_checklist').select('checked').eq('user_id', user.id).single()
+      .then(({ data }) => {
+        if (data?.checked) setChecked(new Set(data.checked))
+      })
   }, [user])
+
+  async function toggleCheck(id) {
+    const next = new Set(checked)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setChecked(next)
+    await supabase.from('moving_checklist').upsert(
+      { user_id: user.id, checked: [...next], updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' }
+    )
+  }
+
+  async function removeFav(buildingId) {
+    setFavBuildings(prev => prev.filter(b => b.id !== buildingId))
+    await supabase.from('saved_buildings')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('building_id', buildingId)
+  }
 
   async function handleSave() {
     setSaving(true)
@@ -273,6 +319,51 @@ export default function ProfilePanel({ onClose, onOpenMessages }) {
               {conversations.length > 0 ? 'Open conversation' : 'Start a conversation'}
             </button>
           )}
+        </div>
+
+        {/* Saved Buildings */}
+        {favBuildings.length > 0 && (
+          <div className="profile-section">
+            <p className="profile-section-title">Saved Buildings</p>
+            <div className="profile-favs-list">
+              {favBuildings.map(b => (
+                <div key={b.id} className="profile-fav-row">
+                  <div className="profile-fav-info">
+                    <p className="profile-fav-name">{b.name}</p>
+                    <p className="profile-fav-addr">{b.address}</p>
+                  </div>
+                  <button className="profile-fav-remove" onClick={() => removeFav(b.id)} aria-label="Remove">
+                    <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                      <path d="M2 2L11 11M11 2L2 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Moving Checklist */}
+        <div className="profile-section">
+          <div className="profile-section-header">
+            <p className="profile-section-title">Moving Checklist</p>
+            <span className="profile-check-count">{checked.size}/{CHECKLIST_ITEMS.length}</span>
+          </div>
+          <div className="profile-checklist">
+            {CHECKLIST_ITEMS.map(item => (
+              <label key={item.id} className="profile-check-item">
+                <input
+                  type="checkbox"
+                  className="profile-check-input"
+                  checked={checked.has(item.id)}
+                  onChange={() => toggleCheck(item.id)}
+                />
+                <span className={`profile-check-label${checked.has(item.id) ? ' done' : ''}`}>
+                  {item.label}
+                </span>
+              </label>
+            ))}
+          </div>
         </div>
 
         <button className="profile-signout-btn" onClick={handleSignOut}>Sign out</button>

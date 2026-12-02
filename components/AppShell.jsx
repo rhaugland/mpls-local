@@ -11,6 +11,8 @@ import BuyLeaseTab from '@/components/tabs/BuyLeaseTab'
 import TeamTab from '@/components/tabs/TeamTab'
 import MNTab from '@/components/tabs/MNTab'
 import ResourcesTab from '@/components/tabs/ResourcesTab'
+import QuizTab from '@/components/tabs/QuizTab'
+import CommuteTab from '@/components/tabs/CommuteTab'
 import MessageModal from '@/components/MessageModal'
 import MessagesPanel from '@/components/MessagesPanel'
 import AuthModal from '@/components/AuthModal'
@@ -78,6 +80,31 @@ function IconResources({ active }) {
       <rect x="3" y="2" width="16" height="18" rx="2" stroke="currentColor" strokeWidth="1.6"
         fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.08 : 0} />
       <path d="M7 7h8M7 11h8M7 15h5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconQuiz({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="1.6"
+        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.1 : 0}/>
+      <path d="M8.5 8.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+      <circle cx="11" cy="15" r="0.9" fill="currentColor"/>
+    </svg>
+  )
+}
+
+function IconCommute({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="4.5" cy="17" r="2" stroke="currentColor" strokeWidth="1.5"
+        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0}/>
+      <circle cx="17.5" cy="5" r="2" stroke="currentColor" strokeWidth="1.5"
+        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0}/>
+      <path d="M4.5 15V10a6 6 0 0 1 6-6h1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+      <path d="M17.5 7v5a6 6 0 0 1-6 6h-1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+      <path d="M13.5 2l4 3-4 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   )
 }
@@ -180,6 +207,7 @@ function ContextDropdown({ context, onChange }) {
 
 const DRG_TABS = [
   { id: 'home',      label: 'Home',      Icon: IconHome      },
+  { id: 'quiz',      label: 'Find Yours', Icon: IconQuiz     },
   { id: 'buylease',  label: 'Buy/Lease', Icon: IconBuyLease  },
   { id: 'team',      label: 'Team',      Icon: IconTeam      },
   { id: 'resources', label: 'Resources', Icon: IconResources },
@@ -189,6 +217,7 @@ const NBHD_TABS = [
   { id: 'home',      label: 'Home',      Icon: IconHome      },
   { id: 'nearby',    label: 'Nearby',    Icon: IconNearby    },
   { id: 'buildings', label: 'Buildings', Icon: IconBuildings },
+  { id: 'commute',   label: 'Commute',   Icon: IconCommute   },
 ]
 
 const MN_TABS = [
@@ -263,12 +292,14 @@ export default function AppShell() {
 
       <main className="tab-content">
         {context.type === 'drg' && tab === 'home'      && <HomeTab />}
+        {context.type === 'drg' && tab === 'quiz'      && <QuizTab />}
         {context.type === 'drg' && tab === 'buylease'  && <BuyLeaseTab />}
         {context.type === 'drg' && tab === 'team'      && <TeamTab />}
         {context.type === 'drg' && tab === 'resources' && <ResourcesTab />}
         {context.type === 'neighborhood' && tab === 'home'      && <VibeTab nbhd={nbhd} />}
         {context.type === 'neighborhood' && tab === 'nearby'    && <AroundTab nbhd={nbhd} />}
         {context.type === 'neighborhood' && tab === 'buildings' && <BuildingsTab nbhd={nbhd} intent={intent} />}
+        {context.type === 'neighborhood' && tab === 'commute'   && <CommuteTab nbhd={nbhd} />}
         {context.type === 'mn' && <MNTab />}
       </main>
 

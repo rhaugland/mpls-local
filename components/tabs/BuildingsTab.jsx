@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { BUILDINGS } from '@/data/buildings'
+import { useAuth } from '@/contexts/AuthContext'
+import { supabase } from '@/lib/supabase'
 
 const TYPE_COLORS = {
   'High-Rise': { bg: '#EEF2FF', color: '#4F46E5' },
@@ -9,14 +11,29 @@ const TYPE_COLORS = {
   'Loft':      { bg: '#FFF7ED', color: '#C2410C' },
 }
 
-function BuildingCard({ b, intent }) {
-  const [flipped, setFlipped]   = useState(false)
-  const [backTab, setBackTab]   = useState('listings')
-  const [filter, setFilter]     = useState(intent === 'lease' ? 'For Rent' : 'For Sale')
+function HeartIcon({ filled }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path
+        d="M8 13.5S2 10 2 6a3 3 0 0 1 6 0 3 3 0 0 1 6 0c0 4-6 7.5-6 7.5Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        fill={filled ? 'currentColor' : 'none'}
+      />
+    </svg>
+  )
+}
+
+function BuildingCard({ b, intent, isFav, onToggleFav }) {
+  const [flipped, setFlipped] = useState(false)
+  const [backTab, setBackTab] = useState('listings')
+  const [filter,  setFilter]  = useState(intent === 'lease' ? 'For Rent' : 'For Sale')
 
   useEffect(() => {
     setFilter(intent === 'lease' ? 'For Rent' : 'For Sale')
   }, [intent])
+
   const typeStyle = TYPE_COLORS[b.type] || { bg: '#F3F4F6', color: '#374151' }
   const listings  = b.listings || []
   const forSale   = listings.filter(l => l.status === 'For Sale')
@@ -39,6 +56,13 @@ function BuildingCard({ b, intent }) {
                 <span className="bldg-listing-count">{listings.length} listing{listings.length !== 1 ? 's' : ''}</span>
               )}
             </div>
+            <button
+              className={`bldg-heart-btn${isFav ? ' favorited' : ''}`}
+              onClick={e => { e.stopPropagation(); onToggleFav(b.id) }}
+              aria-label={isFav ? 'Remove from saved' : 'Save building'}
+            >
+              <HeartIcon filled={isFav} />
+            </button>
             <div className="flip-hint">Tap for listings</div>
           </div>
           <div className="building-card-body">
@@ -187,6 +211,34 @@ function BuildingCard({ b, intent }) {
 }
 
 export default function BuildingsTab({ nbhd, intent }) {
+  const { user } = useAuth()
+  const [favIds, setFavIds] = useState(new Set())
+
+  useEffect(() => {
+    if (!user) return
+    supabase.from('saved_buildings')
+      .select('building_id')
+      .eq('user_id', user.id)
+      .then(({ data }) => {
+        if (data) setFavIds(new Set(data.map(r => r.building_id)))
+      })
+  }, [user])
+
+  async function toggleFav(buildingId) {
+    if (!user) return
+    if (favIds.has(buildingId)) {
+      setFavIds(prev => { const s = new Set(prev); s.delete(buildingId); return s })
+      await supabase.from('saved_buildings')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('building_id', buildingId)
+    } else {
+      setFavIds(prev => new Set([...prev, buildingId]))
+      await supabase.from('saved_buildings')
+        .insert({ user_id: user.id, building_id: buildingId })
+    }
+  }
+
   let visible = BUILDINGS.filter(b => b.neighborhood === nbhd.id)
   if (intent === 'buy')   visible = visible.filter(b => b.listings?.some(l => l.status === 'For Sale'))
   if (intent === 'lease') visible = visible.filter(b => b.listings?.some(l => l.status === 'For Rent'))
@@ -206,8 +258,19 @@ export default function BuildingsTab({ nbhd, intent }) {
 
       <div className="buildings-results">
         <p className="dir-count">{visible.length} building{visible.length !== 1 ? 's' : ''} in {nbhd.name}</p>
+        {!user && (
+          <p className="bldg-fav-hint">Sign in to save buildings to your profile.</p>
+        )}
         <div className="buildings-grid">
-          {visible.map(b => <BuildingCard key={b.id} b={b} intent={intent} />)}
+          {visible.map(b => (
+            <BuildingCard
+              key={b.id}
+              b={b}
+              intent={intent}
+              isFav={favIds.has(b.id)}
+              onToggleFav={toggleFav}
+            />
+          ))}
         </div>
       </div>
 

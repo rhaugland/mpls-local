@@ -58,6 +58,46 @@ export default function VibeTab({ nbhd }) {
           ))}
         </div>
 
+        {nbhd.rent && (
+          <div className="vibe-rent-block">
+            <p className="vibe-section-label">Typical Rent</p>
+            <div className="vibe-rent-grid">
+              <div className="vibe-rent-item">
+                <span className="vibe-rent-type">Studio</span>
+                <span className="vibe-rent-range">{nbhd.rent.studio}</span>
+              </div>
+              <div className="vibe-rent-item">
+                <span className="vibe-rent-type">1 Bed</span>
+                <span className="vibe-rent-range">{nbhd.rent.oneBed}</span>
+              </div>
+              <div className="vibe-rent-item">
+                <span className="vibe-rent-type">2 Bed</span>
+                <span className="vibe-rent-range">{nbhd.rent.twoBed}</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {nbhd.cost && (
+          <div className="vibe-cost-block">
+            <p className="vibe-section-label">Monthly Cost Snapshot</p>
+            <div className="vibe-cost-grid">
+              {[
+                { label: 'Groceries',    value: nbhd.cost.groceries },
+                { label: 'Dining out',   value: nbhd.cost.dining },
+                { label: 'Parking',      value: nbhd.cost.parking },
+                { label: 'Utilities',    value: nbhd.cost.utilities },
+                { label: 'Transit pass', value: nbhd.cost.transit },
+              ].map(({ label, value }) => (
+                <div key={label} className="vibe-cost-item">
+                  <span className="vibe-cost-label">{label}</span>
+                  <span className="vibe-cost-value">{value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <a
           href={nbhd.condoGuideUrl}
           target="_blank"
