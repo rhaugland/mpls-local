@@ -9,15 +9,57 @@ function formatDate(ts) {
 
 // ── Editor ─────────────────────────────────────────────────────────
 
+const WORD_LIMIT = 300
+
+function wordCount(text) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0
+}
+
 function ArticleEditor({ teamMember, article, onSave, onCancel }) {
-  const [title,   setTitle]   = useState(article?.title   || '')
-  const [body,    setBody]    = useState(article?.body    || '')
-  const [saving,  setSaving]  = useState(false)
-  const [err,     setErr]     = useState('')
+  const [title,       setTitle]       = useState(article?.title || '')
+  const [body,        setBody]        = useState(article?.body  || '')
+  const [saving,      setSaving]      = useState(false)
+  const [err,         setErr]         = useState('')
+  const [aiPrompt,    setAiPrompt]    = useState('')
+  const [aiOpen,      setAiOpen]      = useState(false)
+  const [generating,  setGenerating]  = useState(false)
+  const [aiErr,       setAiErr]       = useState('')
+
+  const words      = wordCount(body)
+  const overLimit  = words > WORD_LIMIT
+
+  function handleBodyChange(e) {
+    const val   = e.target.value
+    const count = wordCount(val)
+    if (count > WORD_LIMIT) {
+      // allow edit but clamp on save — just warn, don't block typing
+    }
+    setBody(val)
+  }
+
+  async function handleGenerate() {
+    if (!aiPrompt.trim()) return
+    setGenerating(true); setAiErr('')
+    const res = await fetch('/api/generate-article', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: aiPrompt, authorName: teamMember.name }),
+    })
+    const data = await res.json()
+    if (data.error || !data.title) {
+      setAiErr('Could not generate — try again.'); setGenerating(false); return
+    }
+    setTitle(data.title)
+    setBody(data.body)
+    setAiOpen(false)
+    setAiPrompt('')
+    setGenerating(false)
+  }
 
   async function save(publish) {
     if (!title.trim()) { setErr('Title is required.'); return }
     if (!body.trim())  { setErr('Article body is required.'); return }
+    if (overLimit)     { setErr(`Please trim to ${WORD_LIMIT} words (currently ${words}).`); return }
     setSaving(true); setErr('')
 
     const payload = {
@@ -59,6 +101,37 @@ function ArticleEditor({ teamMember, article, onSave, onCancel }) {
       </div>
 
       <div className="art-editor-body">
+
+        {/* AI Assist */}
+        <button className="art-ai-btn" onClick={() => { setAiOpen(o => !o); setAiErr('') }}>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7 1l1.5 3.5L12 6l-3.5 1.5L7 11l-1.5-3.5L2 6l3.5-1.5L7 1Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/>
+          </svg>
+          AI Assist
+        </button>
+
+        {aiOpen && (
+          <div className="art-ai-panel">
+            <p className="art-ai-label">What do you want to write about?</p>
+            <textarea
+              className="admin-textarea"
+              rows={3}
+              placeholder="e.g. Why the North Loop is the best neighborhood for young professionals…"
+              value={aiPrompt}
+              onChange={e => setAiPrompt(e.target.value)}
+            />
+            {aiErr && <p className="admin-error" style={{ marginTop: 6 }}>{aiErr}</p>}
+            <button
+              className="admin-btn-primary"
+              style={{ marginTop: 10 }}
+              onClick={handleGenerate}
+              disabled={generating || !aiPrompt.trim()}
+            >
+              {generating ? 'Writing…' : 'Generate article'}
+            </button>
+          </div>
+        )}
+
         <div className="admin-field">
           <label className="admin-label">Title</label>
           <input
@@ -70,12 +143,17 @@ function ArticleEditor({ teamMember, article, onSave, onCancel }) {
         </div>
 
         <div className="admin-field">
-          <label className="admin-label">Body</label>
+          <div className="art-body-label-row">
+            <label className="admin-label">Body</label>
+            <span className={`art-word-count${overLimit ? ' over' : ''}`}>
+              {words} / {WORD_LIMIT} words
+            </span>
+          </div>
           <textarea
             className="admin-textarea art-body-textarea"
             placeholder="Write your article here…"
             value={body}
-            onChange={e => setBody(e.target.value)}
+            onChange={handleBodyChange}
             rows={14}
           />
         </div>
@@ -95,7 +173,7 @@ function ArticleEditor({ teamMember, article, onSave, onCancel }) {
               Unpublish
             </button>
           ) : (
-            <button className="admin-btn-primary" onClick={() => save(true)} disabled={saving}>
+            <button className="admin-btn-primary" onClick={() => save(true)} disabled={saving || overLimit}>
               {saving ? 'Publishing…' : 'Publish'}
             </button>
           )}
