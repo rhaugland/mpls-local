@@ -10,6 +10,7 @@ import VibeTab from '@/components/tabs/VibeTab'
 import BuyLeaseTab from '@/components/tabs/BuyLeaseTab'
 import TeamTab from '@/components/tabs/TeamTab'
 import MNTab from '@/components/tabs/MNTab'
+import ResourcesTab from '@/components/tabs/ResourcesTab'
 import MessageModal from '@/components/MessageModal'
 import MessagesPanel from '@/components/MessagesPanel'
 import AuthModal from '@/components/AuthModal'
@@ -67,6 +68,16 @@ function IconTeam({ active }) {
       <circle cx="14.5" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0} />
       <path d="M14.5 13c2.76 0 5 2 5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       <path d="M11 18c0-3 1.12-5 2.5-5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2 1.5" />
+    </svg>
+  )
+}
+
+function IconResources({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect x="3" y="2" width="16" height="18" rx="2" stroke="currentColor" strokeWidth="1.6"
+        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.08 : 0} />
+      <path d="M7 7h8M7 11h8M7 15h5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }
@@ -168,9 +179,10 @@ function ContextDropdown({ context, onChange }) {
 // ── Tab configs ───────────────────────────────────────────────────
 
 const DRG_TABS = [
-  { id: 'home',     label: 'Home',      Icon: IconHome     },
-  { id: 'buylease', label: 'Buy/Lease', Icon: IconBuyLease },
-  { id: 'team',     label: 'Team',      Icon: IconTeam     },
+  { id: 'home',      label: 'Home',      Icon: IconHome      },
+  { id: 'buylease',  label: 'Buy/Lease', Icon: IconBuyLease  },
+  { id: 'team',      label: 'Team',      Icon: IconTeam      },
+  { id: 'resources', label: 'Resources', Icon: IconResources },
 ]
 
 const NBHD_TABS = [
@@ -246,6 +258,7 @@ export default function AppShell() {
         {context.type === 'drg' && tab === 'home'      && <HomeTab />}
         {context.type === 'drg' && tab === 'buylease'  && <BuyLeaseTab />}
         {context.type === 'drg' && tab === 'team'      && <TeamTab />}
+        {context.type === 'drg' && tab === 'resources' && <ResourcesTab />}
         {context.type === 'neighborhood' && tab === 'home'      && <VibeTab nbhd={nbhd} />}
         {context.type === 'neighborhood' && tab === 'nearby'    && <AroundTab nbhd={nbhd} />}
         {context.type === 'neighborhood' && tab === 'buildings' && <BuildingsTab nbhd={nbhd} intent={intent} />}

@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import ProfileTab  from '@/components/admin/ProfileTab'
 import MessagesTab from '@/components/admin/MessagesTab'
 import CommentsTab from '@/components/admin/CommentsTab'
+import ArticlesTab from '@/components/admin/ArticlesTab'
 
 // ── Account Panel ──────────────────────────────────────────────────
 
@@ -143,10 +144,23 @@ function IconComments({ active }) {
   )
 }
 
+function IconArticles({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect x="3" y="2" width="16" height="18" rx="2" stroke="currentColor" strokeWidth="1.6"
+        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.08 : 0} />
+      <path d="M7 7h8M7 11h8M7 15h5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="16" cy="16" r="3.5" fill="var(--white)" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M16 14.5v3M14.5 16h3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 const TABS = [
   { id: 'messages', label: 'Messages', Icon: IconMessages },
   { id: 'profile',  label: 'Profile',  Icon: IconProfile  },
   { id: 'comments', label: 'Comments', Icon: IconComments  },
+  { id: 'articles', label: 'Articles', Icon: IconArticles  },
 ]
 
 export default function AdminApp({ teamMember, onUpdateMember }) {
@@ -186,6 +200,7 @@ export default function AdminApp({ teamMember, onUpdateMember }) {
         {tab === 'messages' && <MessagesTab teamMember={teamMember} />}
         {tab === 'profile'  && <ProfileTab  teamMember={teamMember} onUpdate={onUpdateMember} />}
         {tab === 'comments' && <CommentsTab teamMember={teamMember} />}
+        {tab === 'articles' && <ArticlesTab teamMember={teamMember} />}
       </main>
 
       <nav className="bottom-nav">
