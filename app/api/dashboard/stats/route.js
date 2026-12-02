@@ -64,17 +64,32 @@ export async function GET(request) {
   const ago24h = new Date(now - 24 * 60 * 60 * 1000).toISOString()
 
   try {
-    const [viewsRes, signupsRes, totalViewsRes, totalSignupsRes] = await Promise.all([
+    const [viewsRes, totalViewsRes, signups7dRes, signups30dRes, totalSignupsRes] = await Promise.all([
       db.from('page_views').select('created_at').gte('created_at', ago30),
-      db.from('profiles').select('created_at').gte('created_at', ago30),
       db.from('page_views').select('*', { count: 'exact', head: true }),
-      db.from('profiles').select('*', { count: 'exact', head: true }),
+      db.rpc('get_signup_stats', { days_back: 7 }),
+      db.rpc('get_signup_stats', { days_back: 30 }),
+      db.rpc('get_signup_total'),
     ])
 
-    const viewTs    = (viewsRes.data   || []).map(r => r.created_at)
-    const signupTs  = (signupsRes.data || []).map(r => r.created_at)
-
+    const viewTs     = (viewsRes.data || []).map(r => r.created_at)
     const views24hTs = viewTs.filter(ts => ts >= ago24h)
+
+    // Convert RPC day-bucket rows into the same shape as bucketByDay
+    function rpcToBuckets(rows, days) {
+      const map = {}
+      ;(rows || []).forEach(r => { map[r.day] = Number(r.count) })
+      const result = []
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date()
+        d.setUTCHours(0, 0, 0, 0)
+        d.setUTCDate(d.getUTCDate() - i)
+        const key   = d.toISOString().slice(0, 10)
+        const label = new Date(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+        result.push({ label, value: map[key] || 0 })
+      }
+      return result
+    }
 
     return NextResponse.json({
       views: {
@@ -83,12 +98,12 @@ export async function GET(request) {
         month: bucketByDay(viewTs, 30),
       },
       signups: {
-        week:  bucketByDay(signupTs, 7),
-        month: bucketByDay(signupTs, 30),
+        week:  rpcToBuckets(signups7dRes.data,  7),
+        month: rpcToBuckets(signups30dRes.data, 30),
       },
       totals: {
-        views:   totalViewsRes.count   || 0,
-        signups: totalSignupsRes.count || 0,
+        views:   totalViewsRes.count || 0,
+        signups: totalSignupsRes.data || 0,
       },
     })
   } catch (err) {
