@@ -200,6 +200,10 @@ const MN_TABS = [
 export default function AppShell() {
   const { user, profile } = useAuth()
   const [context,     setContext]     = useState({ type: 'drg', id: 'drg', label: 'DRG' })
+
+  useEffect(() => {
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/' }) }).catch(() => {})
+  }, [])
   const [tab,         setTab]         = useState('home')
   const [showMessage,  setShowMessage]  = useState(false)
   const [showMessages, setShowMessages] = useState(false)
