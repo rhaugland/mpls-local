@@ -10,6 +10,7 @@ export default function ProfileTab({ teamMember, onUpdate }) {
   const [factsStr,  setFactsStr]  = useState((teamMember.fun_facts || []).join(', '))
   const [saving,    setSaving]    = useState(false)
   const [msg,       setMsg]       = useState('')
+  const [photoMsg,  setPhotoMsg]  = useState('')
   const [photoUrl,  setPhotoUrl]  = useState(teamMember.photo_url || '')
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef(null)
@@ -19,19 +20,22 @@ export default function ProfileTab({ teamMember, onUpdate }) {
   async function handlePhotoChange(e) {
     const file = e.target.files?.[0]
     if (!file) return
-    setUploading(true)
+    setUploading(true); setPhotoMsg('')
     const ext  = file.name.split('.').pop()
-    const path = `${teamMember.id}.${ext}`
+    // unique path per upload so the browser never serves a cached image
+    const path = `${teamMember.id}_${Date.now()}.${ext}`
     const { error: upErr } = await supabase.storage.from('team-photos')
       .upload(path, file, { upsert: true })
-    if (upErr) { setMsg('Photo upload failed.'); setUploading(false); return }
+    if (upErr) { setPhotoMsg('Upload failed — try again.'); setUploading(false); return }
     const { data: { publicUrl } } = supabase.storage.from('team-photos').getPublicUrl(path)
-    const { data, error } = await supabase.from('team_members')
-      .update({ photo_url: publicUrl }).eq('id', teamMember.id).select().single()
-    if (!error && data) { onUpdate(data); setPhotoUrl(publicUrl); setMsg('Photo saved!') }
-    else setMsg('Could not save photo URL.')
+    const { error: dbErr } = await supabase.from('team_members')
+      .update({ photo_url: publicUrl }).eq('id', teamMember.id)
+    if (dbErr) { setPhotoMsg('Could not save photo.'); setUploading(false); return }
+    setPhotoUrl(publicUrl)
+    onUpdate({ ...teamMember, photo_url: publicUrl })
+    setPhotoMsg('Saved!')
     setUploading(false)
-    setTimeout(() => setMsg(''), 2500)
+    setTimeout(() => setPhotoMsg(''), 2500)
   }
 
   async function handleSave() {
@@ -65,7 +69,7 @@ export default function ProfileTab({ teamMember, onUpdate }) {
         <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }}
           onChange={handlePhotoChange} />
         <p className="admin-field-hint" style={{ textAlign: 'center', marginTop: 8 }}>
-          Tap to upload a profile photo
+          {photoMsg || 'Tap to upload a profile photo'}
         </p>
       </div>
 
