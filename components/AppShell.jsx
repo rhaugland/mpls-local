@@ -11,8 +11,7 @@ import BuyLeaseTab from '@/components/tabs/BuyLeaseTab'
 import TeamTab from '@/components/tabs/TeamTab'
 import MNTab from '@/components/tabs/MNTab'
 import ResourcesTab from '@/components/tabs/ResourcesTab'
-import QuizTab from '@/components/tabs/QuizTab'
-import CommuteTab from '@/components/tabs/CommuteTab'
+import LocationsPanel from '@/components/LocationsPanel'
 import MessageModal from '@/components/MessageModal'
 import MessagesPanel from '@/components/MessagesPanel'
 import AuthModal from '@/components/AuthModal'
@@ -80,31 +79,6 @@ function IconResources({ active }) {
       <rect x="3" y="2" width="16" height="18" rx="2" stroke="currentColor" strokeWidth="1.6"
         fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.08 : 0} />
       <path d="M7 7h8M7 11h8M7 15h5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function IconQuiz({ active }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="1.6"
-        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.1 : 0}/>
-      <path d="M8.5 8.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-      <circle cx="11" cy="15" r="0.9" fill="currentColor"/>
-    </svg>
-  )
-}
-
-function IconCommute({ active }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <circle cx="4.5" cy="17" r="2" stroke="currentColor" strokeWidth="1.5"
-        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0}/>
-      <circle cx="17.5" cy="5" r="2" stroke="currentColor" strokeWidth="1.5"
-        fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.2 : 0}/>
-      <path d="M4.5 15V10a6 6 0 0 1 6-6h1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-      <path d="M17.5 7v5a6 6 0 0 1-6 6h-1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-      <path d="M13.5 2l4 3-4 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   )
 }
@@ -207,7 +181,6 @@ function ContextDropdown({ context, onChange }) {
 
 const DRG_TABS = [
   { id: 'home',      label: 'Home',      Icon: IconHome      },
-  { id: 'quiz',      label: 'Find Yours', Icon: IconQuiz     },
   { id: 'buylease',  label: 'Buy/Lease', Icon: IconBuyLease  },
   { id: 'team',      label: 'Team',      Icon: IconTeam      },
   { id: 'resources', label: 'Resources', Icon: IconResources },
@@ -217,7 +190,6 @@ const NBHD_TABS = [
   { id: 'home',      label: 'Home',      Icon: IconHome      },
   { id: 'nearby',    label: 'Nearby',    Icon: IconNearby    },
   { id: 'buildings', label: 'Buildings', Icon: IconBuildings },
-  { id: 'commute',   label: 'Commute',   Icon: IconCommute   },
 ]
 
 const MN_TABS = [
@@ -228,12 +200,18 @@ const MN_TABS = [
 
 export default function AppShell() {
   const { user, profile } = useAuth()
-  const [context,     setContext]     = useState({ type: 'drg', id: 'drg', label: 'DRG' })
+  const [context,       setContext]       = useState({ type: 'drg', id: 'drg', label: 'DRG' })
+  const [locations,     setLocations]     = useState([])
+  const [showLocations, setShowLocations] = useState(false)
 
   useEffect(() => {
     fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/' }) }).catch(() => {})
+    try {
+      const saved = JSON.parse(localStorage.getItem('drg_locations') || '[]')
+      setLocations(saved)
+    } catch {}
   }, [])
-  const [tab,         setTab]         = useState('home')
+  const [tab,          setTab]          = useState('home')
   const [showMessage,  setShowMessage]  = useState(false)
   const [showMessages, setShowMessages] = useState(false)
   const [initialAgent, setInitialAgent] = useState(null)
@@ -267,6 +245,19 @@ export default function AppShell() {
           </div>
         </div>
         <div className="drg-header-right">
+          <button
+            className={`drg-loc-btn${locations.length > 0 ? ' has-locs' : ''}`}
+            onClick={() => setShowLocations(true)}
+            aria-label="My locations"
+          >
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
+              <circle cx="8.5" cy="7" r="2.2" stroke="currentColor" strokeWidth="1.4" fill={locations.length > 0 ? 'currentColor' : 'none'} fillOpacity={locations.length > 0 ? 0.25 : 0}/>
+              <path d="M8.5 1.5C5.74 1.5 3.5 3.74 3.5 7c0 4.25 5 8.5 5 8.5s5-4.25 5-8.5c0-3.26-2.24-5.5-5-5.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"/>
+            </svg>
+            {locations.length > 0 && (
+              <span className="drg-loc-count">{locations.length}</span>
+            )}
+          </button>
           <button className="drg-msg-btn" onClick={() => user ? setShowMessages(true) : setShowMessage(true)} aria-label="Message DRG">
             <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
               <path d="M2 2h13a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6l-4 3V3a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
@@ -292,14 +283,12 @@ export default function AppShell() {
 
       <main className="tab-content">
         {context.type === 'drg' && tab === 'home'      && <HomeTab />}
-        {context.type === 'drg' && tab === 'quiz'      && <QuizTab />}
         {context.type === 'drg' && tab === 'buylease'  && <BuyLeaseTab />}
         {context.type === 'drg' && tab === 'team'      && <TeamTab />}
         {context.type === 'drg' && tab === 'resources' && <ResourcesTab />}
-        {context.type === 'neighborhood' && tab === 'home'      && <VibeTab nbhd={nbhd} />}
+        {context.type === 'neighborhood' && tab === 'home'      && <VibeTab nbhd={nbhd} locations={locations} />}
         {context.type === 'neighborhood' && tab === 'nearby'    && <AroundTab nbhd={nbhd} />}
         {context.type === 'neighborhood' && tab === 'buildings' && <BuildingsTab nbhd={nbhd} intent={intent} />}
-        {context.type === 'neighborhood' && tab === 'commute'   && <CommuteTab nbhd={nbhd} />}
         {context.type === 'mn' && <MNTab />}
       </main>
 
@@ -328,6 +317,13 @@ export default function AppShell() {
           onClose={() => { setShowMessages(false); setInitialAgent(null) }}
           onNewMessage={() => { setShowMessages(false); setShowMessage(true) }}
           initialAgent={initialAgent}
+        />
+      )}
+      {showLocations && (
+        <LocationsPanel
+          locations={locations}
+          onUpdate={setLocations}
+          onClose={() => setShowLocations(false)}
         />
       )}
       {showAuth && (

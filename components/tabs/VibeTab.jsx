@@ -1,5 +1,13 @@
 'use client'
 
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371
+  const dLat = (lat2 - lat1) * Math.PI / 180
+  const dLng = (lng2 - lng1) * Math.PI / 180
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))
+}
+
 function ScoreBar({ value, max = 100 }) {
   const pct = Math.round((value / max) * 100)
   return (
@@ -9,7 +17,7 @@ function ScoreBar({ value, max = 100 }) {
   )
 }
 
-export default function VibeTab({ nbhd }) {
+export default function VibeTab({ nbhd, locations = [] }) {
   return (
     <div className="vibe-tab">
 
@@ -22,6 +30,23 @@ export default function VibeTab({ nbhd }) {
       <div className="vibe-body">
 
         <p className="vibe-desc">{nbhd.description}</p>
+
+        {locations.length > 0 && (
+          <div className="vibe-locations-block">
+            {locations.map(loc => {
+              const km    = haversineKm(loc.lat, loc.lng, nbhd.coords.lat, nbhd.coords.lng)
+              const miles = (km * 0.621371).toFixed(1)
+              const driveMins = Math.max(1, Math.round(km / 20 * 60))
+              return (
+                <div key={loc.id} className="vibe-loc-chip">
+                  <div className="vibe-loc-dot" style={{ background: loc.color }} />
+                  <span className="vibe-loc-name">{loc.name}</span>
+                  <span className="vibe-loc-dist">{miles} mi · ~{driveMins} min</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
 
         <div className="vibe-scores-block">
           <div className="scores-metric">

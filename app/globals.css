@@ -5935,3 +5935,256 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--text-muted);
   text-decoration: line-through;
 }
+
+/* ── Locations header button ─────────────────────────────────────── */
+
+.drg-loc-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+
+.drg-loc-btn.has-locs {
+  color: var(--navy);
+  border-color: var(--navy);
+}
+
+.drg-loc-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ── Locations panel ─────────────────────────────────────────────── */
+
+.locs-body {
+  padding: 0 20px 40px;
+}
+
+.locs-list {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.locs-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.locs-row:last-child {
+  border-bottom: none;
+}
+
+.locs-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.locs-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.locs-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.locs-addr {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.locs-remove {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--text-muted);
+}
+
+.locs-add-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border);
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.locs-add-trigger:active {
+  background: var(--surface);
+}
+
+.locs-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.locs-form-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.locs-quick-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.locs-quick-btn {
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.locs-quick-btn.active {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.locs-error {
+  font-size: 12px;
+  color: #dc2626;
+  margin: 8px 0 4px;
+}
+
+.locs-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.locs-cancel-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+}
+
+.locs-save-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 10px;
+  border: none;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+}
+
+.locs-save-btn:disabled {
+  opacity: 0.45;
+}
+
+/* ── Vibe — location distance chips ──────────────────────────────── */
+
+.vibe-locations-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.vibe-loc-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.vibe-loc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.vibe-loc-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.vibe-loc-dist {
+  font-size: 11px;
+  color: var(--text-muted);
+}
