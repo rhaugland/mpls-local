@@ -210,6 +210,10 @@ export default function AppShell() {
   const [initialAgent, setInitialAgent] = useState(null)
   const [showAuth,     setShowAuth]     = useState(false)
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [tab, context.id])
+
   function handleContextChange(opt) {
     setContext(opt)
     setTab('home')

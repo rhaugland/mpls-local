@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import ProfileTab  from '@/components/admin/ProfileTab'
@@ -167,6 +167,10 @@ export default function AdminApp({ teamMember, onUpdateMember }) {
   const { signOut } = useAuth()
   const [tab,         setTab]         = useState('messages')
   const [showAccount, setShowAccount] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [tab])
 
   const initials = teamMember.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
