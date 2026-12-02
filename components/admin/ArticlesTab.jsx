@@ -164,21 +164,24 @@ function ArticleEditor({ teamMember, article, onSave, onCancel }) {
         {err && <p className="admin-error">{err}</p>}
 
         <div className="art-editor-actions">
-          <button
-            className="admin-btn-ghost art-draft-btn"
-            onClick={() => save(isPublished ? undefined : false)}
-            disabled={saving}
-          >
-            {saving ? 'Saving…' : 'Save Draft'}
-          </button>
           {isPublished ? (
-            <button className="admin-btn-primary art-unpublish-btn" onClick={() => save(false)} disabled={saving}>
-              Unpublish
-            </button>
+            <>
+              <button className="admin-btn-primary" onClick={() => save(undefined)} disabled={saving || overLimit}>
+                {saving ? 'Saving…' : 'Save Changes'}
+              </button>
+              <button className="admin-btn-ghost art-draft-btn" onClick={() => save(false)} disabled={saving}>
+                Unpublish
+              </button>
+            </>
           ) : (
-            <button className="admin-btn-primary" onClick={() => save(true)} disabled={saving || overLimit}>
-              {saving ? 'Publishing…' : 'Publish'}
-            </button>
+            <>
+              <button className="admin-btn-primary" onClick={() => save(true)} disabled={saving || overLimit}>
+                {saving ? 'Publishing…' : 'Publish'}
+              </button>
+              <button className="admin-btn-ghost art-draft-btn" onClick={() => save(false)} disabled={saving}>
+                {saving ? 'Saving…' : 'Save Draft'}
+              </button>
+            </>
           )}
         </div>
       </div>
