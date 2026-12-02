@@ -74,16 +74,19 @@ function ArticleEditor({ teamMember, article, onSave, onCancel }) {
       if (publish && !article?.published_at) payload.published_at = new Date().toISOString()
     }
 
-    let result
+    let error, data
     if (article?.id) {
-      result = await supabase.from('articles').update(payload).eq('id', article.id).select().single()
+      ;({ error } = await supabase.from('articles').update(payload).eq('id', article.id))
+      data = { ...article, ...payload }
     } else {
-      result = await supabase.from('articles').insert({ ...payload, published: publish || false }).select().single()
+      const res = await supabase.from('articles').insert({ ...payload, published: publish || false }).select().single()
+      error = res.error
+      data  = res.data || { ...payload, published: publish || false, id: crypto.randomUUID(), created_at: new Date().toISOString() }
     }
 
     setSaving(false)
-    if (result.error) { setErr('Could not save — try again.'); return }
-    onSave(result.data)
+    if (error) { setErr('Could not save — try again.'); return }
+    onSave(data)
   }
 
   const isPublished = article?.published
