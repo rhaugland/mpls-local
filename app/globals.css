@@ -2051,7 +2051,8 @@ button { font-family: inherit; cursor: pointer; }
   margin-bottom: 14px;
 }
 
-.mn-directions-btn {
+/* mn-directions-btn defined below with mn-website-btn */
+.mn-directions-btn-OLD {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2066,7 +2067,7 @@ button { font-family: inherit; cursor: pointer; }
   transition: opacity 0.15s;
 }
 
-.mn-directions-btn:active { opacity: 0.75; }
+.mn-directions-btn-OLD:active { opacity: 0.75; }
 
 /* Explore MN dropdown item */
 .ctx-dd-item.mn-item {
@@ -5268,3 +5269,66 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* ── MN Tab — distance, hours, website ──────────────────────────── */
+
+.mn-distance-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mn-place-hours {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.mn-place-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mn-directions-btn,
+.mn-website-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
+}
+
+.mn-directions-btn {
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+}
+
+.mn-website-btn {
+  background: none;
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+}
+
+.mn-directions-btn:active,
+.mn-website-btn:active { opacity: 0.7; }
